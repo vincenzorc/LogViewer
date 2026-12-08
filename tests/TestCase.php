@@ -422,6 +422,51 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
+     * Dates that try to escape the logs directory, reaching the traversal probe file.
+     *
+     * @return array<string, array{0: string}>
+     */
+    public static function provideTraversalDates(): array
+    {
+        return [
+            'forward slashes' => ['x/../../traversal-probe'],
+            'backslashes'     => ['x\\..\\..\\traversal-probe'],
+        ];
+    }
+
+    /**
+     * Create a log file outside the logs directory, plus the directory that makes it reachable by traversal.
+     *
+     * @return string
+     */
+    protected static function createTraversalProbe(): string
+    {
+        $probe = static::fixturePath('traversal-probe.log');
+
+        file_put_contents($probe, "[2015-01-01 00:00:00] local.ERROR: Traversal probe.\n");
+
+        if ( ! is_dir($directory = static::fixturePath('logs/laravel-x'))) {
+            mkdir($directory);
+        }
+
+        return $probe;
+    }
+
+    /**
+     * Delete the traversal probe file and its helper directory.
+     */
+    protected static function deleteTraversalProbe(): void
+    {
+        if (is_file($probe = static::fixturePath('traversal-probe.log'))) {
+            unlink($probe);
+        }
+
+        if (is_dir($directory = static::fixturePath('logs/laravel-x'))) {
+            rmdir($directory);
+        }
+    }
+
+    /**
      * Get translated level.
      *
      * @param  string  $locale

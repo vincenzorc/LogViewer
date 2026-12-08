@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Arcanedev\LogViewer\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
@@ -244,6 +245,40 @@ class RoutesTest extends TestCase
 
         static::assertInstanceOf(\Arcanedev\LogViewer\Exceptions\FilesystemException::class, $response->exception);
         static::assertStringStartsWith('The log(s) could not be located at : ', $response->exception->getMessage());
+    }
+
+    #[Test]
+    #[DataProvider('provideTraversalDates')]
+    public function it_must_not_delete_a_file_outside_the_logs_directory(string $date): void
+    {
+        $probe = static::createTraversalProbe();
+
+        try {
+            $response = $this->delete(route('log-viewer::logs.delete'), compact('date'), ['HTTP_X-Requested-With' => 'XMLHttpRequest']);
+
+            static::assertInstanceOf(\Arcanedev\LogViewer\Exceptions\FilesystemException::class, $response->exception);
+            static::assertFileExists($probe);
+        }
+        finally {
+            static::deleteTraversalProbe();
+        }
+    }
+
+    #[Test]
+    #[DataProvider('provideTraversalDates')]
+    public function it_must_not_download_a_file_outside_the_logs_directory(string $date): void
+    {
+        static::createTraversalProbe();
+
+        try {
+            $response = $this->get(route('log-viewer::logs.download', [$date]));
+
+            static::assertNotInstanceOf(\Symfony\Component\HttpFoundation\BinaryFileResponse::class, $response->baseResponse);
+            static::assertFalse($response->isSuccessful());
+        }
+        finally {
+            static::deleteTraversalProbe();
+        }
     }
 
     #[Test]

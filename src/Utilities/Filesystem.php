@@ -318,11 +318,23 @@ class Filesystem implements FilesystemContract
     {
         $path = $this->storagePath.DIRECTORY_SEPARATOR.$this->prefixPattern.$date.$this->extension;
 
-        if ( ! $this->filesystem->exists($path)) {
+        if ( ! $this->isFileNameSegment($date) || ! $this->filesystem->exists($path)) {
             throw FilesystemException::invalidPath($path);
         }
 
         return realpath($path);
+    }
+
+    /**
+     * Check that the date cannot escape the logs directory (no path separators or null bytes).
+     *
+     * @param  string  $date
+     *
+     * @return bool
+     */
+    private function isFileNameSegment(string $date): bool
+    {
+        return strpbrk($date, "/\\\0") === false;
     }
 
     /**

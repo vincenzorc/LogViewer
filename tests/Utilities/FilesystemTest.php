@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Arcanedev\LogViewer\Tests\Utilities;
 
+use Arcanedev\LogViewer\Exceptions\FilesystemException;
 use Arcanedev\LogViewer\Tests\TestCase;
 use Arcanedev\LogViewer\Utilities\Filesystem;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
@@ -196,6 +198,27 @@ class FilesystemTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('provideUnsafeDates')]
+    public function it_must_not_read_a_file_outside_the_logs_directory(string $date): void
+    {
+        $this->assertTraversalIsRejected(fn () => $this->filesystem->read($date));
+    }
+
+    #[Test]
+    #[DataProvider('provideUnsafeDates')]
+    public function it_must_not_resolve_a_path_outside_the_logs_directory(string $date): void
+    {
+        $this->assertTraversalIsRejected(fn () => $this->filesystem->path($date));
+    }
+
+    #[Test]
+    #[DataProvider('provideUnsafeDates')]
+    public function it_must_not_delete_a_file_outside_the_logs_directory(string $date): void
+    {
+        $this->assertTraversalIsRejected(fn () => $this->filesystem->delete($date));
+    }
+
+    #[Test]
     public function it_can_set_and_get_pattern(): void
     {
         static::assertSame(
@@ -239,5 +262,43 @@ class FilesystemTest extends TestCase
             'laravel-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].log',
             $this->filesystem->getPattern()
         );
+    }
+
+    /**
+     * Traversal dates plus a null byte, which HTTP input trimming removes before it reaches the filesystem.
+     *
+     * @return array<string, array{0: string}>
+     */
+    public static function provideUnsafeDates(): array
+    {
+        return array_merge(static::provideTraversalDates(), [
+            'null byte' => ["2015-01-01\0"],
+        ]);
+    }
+
+    /* -----------------------------------------------------------------
+     |  Custom Assertions
+     | -----------------------------------------------------------------
+     */
+
+    /**
+     * Assert that the filesystem operation rejects the date and leaves the probe file untouched.
+     */
+    private function assertTraversalIsRejected(callable $operation): void
+    {
+        $probe = static::createTraversalProbe();
+
+        try {
+            $operation();
+
+            static::fail('The filesystem accepted a date that escapes the logs directory.');
+        }
+        catch (FilesystemException $exception) {
+            static::assertStringStartsWith('The log(s) could not be located at : ', $exception->getMessage());
+            static::assertFileExists($probe);
+        }
+        finally {
+            static::deleteTraversalProbe();
+        }
     }
 }

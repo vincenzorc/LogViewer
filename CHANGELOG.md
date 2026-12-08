@@ -4,6 +4,15 @@ All notable changes to `vincenzorc/log-viewer` are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/). Versions before `1.0.0` belong to the
 original [`arcanedev/log-viewer`](https://github.com/ARCANEDEV/LogViewer/releases) package.
 
+## [1.0.1] - 2026-12-08
+
+### Security
+
+- Reject log dates containing path separators or null bytes before building the log file path. Previously, a crafted
+  `date` could reach `.log` files outside the logs directory through the download and delete endpoints
+  (reproduced on Windows; on other systems it required an existing directory starting with the log prefix).
+  The issue was inherited from `arcanedev/log-viewer`.
+
 ## [1.0.0] - 2026-12-08
 
 First release of the maintained fork, based on `arcanedev/log-viewer` `11.0.1`.
