@@ -6,6 +6,7 @@ namespace Arcanedev\LogViewer\Http\Controllers;
 
 use Arcanedev\LogViewer\Contracts\LogViewer as LogViewerContract;
 use Arcanedev\LogViewer\Entities\{LogEntry, LogEntryCollection};
+use Arcanedev\LogViewer\Exceptions\FilesystemException;
 use Arcanedev\LogViewer\Exceptions\LogNotFoundException;
 use Arcanedev\LogViewer\Helpers\LogParser;
 use Arcanedev\LogViewer\Tables\StatsTable;
@@ -13,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\{Arr, Collection, Str};
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Class     LogViewerController
@@ -183,10 +185,18 @@ class LogViewerController extends Controller
      * @param  string  $date
      *
      * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
+     *
+     * @throws \Symfony\Component\HttpKernel\Exception\NotFoundHttpException
      */
     public function download($date)
     {
-        return $this->logViewer->download($date);
+        try {
+            return $this->logViewer->download($date);
+        }
+        catch (FilesystemException $e) {
+            // Unknown and single-log-only dates have no daily file to download.
+            throw new NotFoundHttpException("Log file not found in this date [$date]", $e);
+        }
     }
 
     /**

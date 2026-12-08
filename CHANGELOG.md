@@ -4,6 +4,43 @@ All notable changes to `vincenzorc/log-viewer` are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/). Versions before `1.0.0` belong to the
 original [`arcanedev/log-viewer`](https://github.com/ARCANEDEV/LogViewer/releases) package.
 
+## [1.1.0] - 2026-12-08
+
+### Security
+
+- **Breaking:** the log viewer routes are no longer public. They use the `web` middleware by default and are always
+  protected by the new `Arcanedev\LogViewer\Http\Middleware\Authorize` middleware: access is granted in the `local`
+  environment, and elsewhere only when the `viewLogViewer` gate allows it (`403` until the application defines it).
+- The Bootstrap 5 theme sends the CSRF token header with delete requests (Bootstrap 3 and 4 already sent `_token`).
+
+### Added
+
+- Single log file support: entries of `laravel.log` are grouped by day and listed as read-only dates next to the
+  daily files (view, filter and search; no download or delete). A date that also has a daily file shows the daily
+  file only. Configure it with the new `single.enabled` and `single.filename` keys.
+- `log-viewer:check` accepts the `single` channel (when single support is enabled) and `stack` channels that contain
+  `daily` or `single`, and no longer reports `laravel.log` as invalid when single support is enabled.
+
+### Changed
+
+- Downloading a date without a daily log file responds `404` instead of a `500` error.
+
+### Fixed
+
+- Route tests rendered stale views left by the publish command tests instead of the package views.
+
+### Upgrade notes
+
+- Define the `viewLogViewer` gate (see the README "Authorization" section) for every non-`local` environment that
+  should keep access. If you already protected the routes with your own middleware, keep it and add a gate that
+  allows the same users.
+- A `config/log-viewer.php` published before `1.1.0` still has `route.attributes.middleware` set to `null`: change it
+  to `['web']` (or set `ARCANEDEV_LOGVIEWER_MIDDLEWARE`) so the gate receives the authenticated user.
+- Single log support is enabled by default, also for previously published configs. Set `single.enabled` to `false`
+  in `config/log-viewer.php` to hide `laravel.log` entries.
+- Republish the views (`php artisan log-viewer:publish --tag=views --force`) if you published them before, to get the
+  CSRF header and the hidden actions for single log dates.
+
 ## [1.0.1] - 2026-12-08
 
 ### Security

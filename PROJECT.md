@@ -9,7 +9,7 @@ Artisan commands.
 
 ## Compatibility and contracts
 
-- PHP `^8.3`, Laravel `^12.0|^13.0`. Package version `1.0.0` (`Arcanedev\LogViewer\LogViewer::VERSION`).
+- PHP `^8.3`, Laravel `^12.0|^13.0`. Package version `1.1.0` (`Arcanedev\LogViewer\LogViewer::VERSION`).
 - `composer.json` declares `replace: arcanedev/log-viewer`; the PHP namespace stays `Arcanedev\LogViewer` on purpose
   so existing applications migrate by changing only the Composer package name.
 - Public contracts preserved from upstream: config keys in `config/log-viewer.php`, route names `log-viewer::*`,
@@ -53,8 +53,8 @@ composer validate --strict
 ## Limitations
 
 - Only the `daily` file naming (`laravel-YYYY-MM-DD.log`) and one `single` file are supported. Single log dates use
-  the file's size and timestamps in the log info, and downloading one returns the `FilesystemException` (500) of an
-  unknown date.
+  the file's size and timestamps in the log info. Downloading a date without a daily file (unknown or single-only)
+  responds `404` (since `1.1.0`); deleting one still throws `FilesystemException`.
 - Every request re-reads the log files it shows (the dashboard and list read all of them), as upstream.
 - `phpunit.xml.dist` defines no coverage report; pass `--coverage-*` flags explicitly (CI uses pcov).
 - Tests render the package views; `PublishCommandTest` deletes the views it publishes into the Testbench skeleton,

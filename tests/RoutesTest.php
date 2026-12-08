@@ -206,6 +206,19 @@ class RoutesTest extends TestCase
     }
 
     #[Test]
+    public function it_responds_not_found_when_downloading_a_missing_log(): void
+    {
+        $response = $this->get(route('log-viewer::logs.download', ['0000-00-00']));
+
+        $response->assertNotFound();
+        static::assertSame('Log file not found in this date [0000-00-00]', $response->exception->getMessage());
+        static::assertInstanceOf(
+            \Arcanedev\LogViewer\Exceptions\FilesystemException::class,
+            $response->exception->getPrevious()
+        );
+    }
+
+    #[Test]
     public function it_can_delete_a_log(): void
     {
         static::createDummyLog(
@@ -274,7 +287,7 @@ class RoutesTest extends TestCase
             $response = $this->get(route('log-viewer::logs.download', [$date]));
 
             static::assertNotInstanceOf(\Symfony\Component\HttpFoundation\BinaryFileResponse::class, $response->baseResponse);
-            static::assertFalse($response->isSuccessful());
+            $response->assertNotFound();
         }
         finally {
             static::deleteTraversalProbe();

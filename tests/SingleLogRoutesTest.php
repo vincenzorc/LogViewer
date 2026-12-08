@@ -94,12 +94,12 @@ class SingleLogRoutesTest extends TestCase
     }
 
     #[Test]
-    public function it_must_not_download_a_single_log_date(): void
+    public function it_responds_not_found_when_downloading_a_single_log_date(): void
     {
         $response = $this->get(route('log-viewer::logs.download', ['2015-01-03']));
 
         static::assertNotInstanceOf(BinaryFileResponse::class, $response->baseResponse);
-        static::assertFalse($response->isSuccessful());
+        $response->assertNotFound();
     }
 
     #[Test]
