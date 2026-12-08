@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Arcanedev\LogViewer\Http\Routes;
 
 use Arcanedev\LogViewer\Http\Controllers\LogViewerController;
+use Arcanedev\LogViewer\Http\Middleware\Authorize;
 use Illuminate\Routing\Router;
 
 /**
@@ -37,6 +38,11 @@ class LogViewerRoute
     public function map(): void
     {
         $attributes = (array) config('log-viewer.route.attributes');
+
+        $attributes['middleware'] = array_merge(
+            array_filter((array) ($attributes['middleware'] ?? [])),
+            [Authorize::class]
+        );
 
         $this->router->group($attributes, function () {
             $this->router->name('log-viewer::')->group(function () {

@@ -17,6 +17,9 @@ deletes Laravel `daily` log files through a web UI, a PHP API and Artisan comman
   `config`, `translations` and `views`. Destinations: `config/log-viewer.php`, `lang/vendor/log-viewer`,
   `<view.paths[0]>/vendor/log-viewer`.
 - No dependency on `arcanedev/support` (removed in `1.0.0`).
+- Authorization (since `1.1.0`): route middleware defaults to `['web']`; `Http/Middleware/Authorize` is always appended
+  by `LogViewerRoute` and allows the `local` environment, otherwise the `viewLogViewer` gate (`Authorize::ABILITY`).
+- Dates passed to `Filesystem::path()/read()/delete()` must not contain `/`, `\` or null bytes (since `1.0.1`).
 
 ## Architecture
 

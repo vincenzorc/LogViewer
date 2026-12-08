@@ -9,11 +9,13 @@ use Arcanedev\LogViewer\Entities\Log;
 use Arcanedev\LogViewer\Entities\LogEntry;
 use Arcanedev\LogViewer\Entities\LogEntryCollection;
 use Arcanedev\LogViewer\Helpers\LogParser;
+use Arcanedev\LogViewer\Http\Middleware\Authorize;
 use Arcanedev\LogViewer\LogViewerServiceProvider;
 use Arcanedev\LogViewer\Providers\DeferredServicesProvider;
 use Carbon\Carbon;
 use Illuminate\Contracts\Support\Jsonable;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Gate;
 use Orchestra\Testbench\TestCase as BaseTestCase;
 use PHPUnit\Framework\Constraint\RegularExpression;
 use Psr\Log\LogLevel;
@@ -42,6 +44,21 @@ abstract class TestCase extends BaseTestCase
      |  Main Methods
      | -----------------------------------------------------------------
      */
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->authorizeLogViewer();
+    }
+
+    /**
+     * Grant access to the log viewer routes, which are protected by the `viewLogViewer` gate outside `local`.
+     */
+    protected function authorizeLogViewer(): void
+    {
+        Gate::define(Authorize::ABILITY, fn ($user = null) => true);
+    }
 
     public static function setUpBeforeClass(): void
     {
@@ -85,6 +102,7 @@ abstract class TestCase extends BaseTestCase
         $config = $app['config'];
 
         $config->set('log-viewer.storage-path', $app['path.storage'].DIRECTORY_SEPARATOR.'logs');
+        $config->set('app.key', 'base64:'.base64_encode(str_repeat('k', 32)));
     }
 
     /* -----------------------------------------------------------------

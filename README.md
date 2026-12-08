@@ -34,11 +34,37 @@ Install the package with [Composer](https://getcomposer.org/):
 composer require vincenzorc/log-viewer:^1.0
 ```
 
+## Authorization
+
+The log viewer routes use the `web` middleware and are protected by a `viewLogViewer` gate:
+
+- In the `local` environment, access is always granted.
+- In any other environment, access is denied (`403`) until your application defines the gate, for example in the
+  `boot()` method of `App\Providers\AppServiceProvider`:
+
+```php
+use Illuminate\Support\Facades\Gate;
+
+Gate::define('viewLogViewer', function ($user) {
+    return in_array($user->email, [
+        'admin@example.com',
+    ]);
+});
+```
+
+The gate is always applied, even when you customize the route middleware (see the [configuration docs](_docs/2.Configuration.md#route)).
+
 ## Migrating from arcanedev/log-viewer
 
 1. Remove the original package: `composer remove arcanedev/log-viewer`.
 2. Require this fork: `composer require vincenzorc/log-viewer:^1.0`. It declares `replace: arcanedev/log-viewer`, so both packages can never be installed together.
 3. Nothing else changes: the `Arcanedev\LogViewer` namespace, the `config/log-viewer.php` keys, the route names, the published views and translations, and the `log-viewer:*` Artisan commands are the same.
+
+Since `1.1.0`, the routes are no longer public by default: outside the `local` environment you must define the
+`viewLogViewer` gate (see [Authorization](#authorization)). If you already protected the routes with your own middleware,
+keep it and add a gate that grants access to the same users. If you published `config/log-viewer.php` before `1.1.0`,
+its `route.attributes.middleware` default is still `null`: change it to `['web']` (or set `ARCANEDEV_LOGVIEWER_MIDDLEWARE`)
+so the gate can see the authenticated user.
 
 The only internal change is that `arcanedev/support` is no longer required. If your own code extended `Arcanedev\LogViewer\Http\Routes\LogViewerRoute`,
 note that it no longer extends `Arcanedev\Support\Routing\RouteRegistrar`: it receives the `Illuminate\Routing\Router` through its constructor instead.
