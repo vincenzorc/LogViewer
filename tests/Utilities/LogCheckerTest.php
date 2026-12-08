@@ -95,4 +95,60 @@ class LogCheckerTest extends TestCase
         static::assertArrayHasKey('header', $requirements);
         static::assertEquals($requirements['header'], 'Application requirements failed.');
     }
+
+    #[Test]
+    public function it_rejects_the_single_handler_when_single_logs_are_disabled(): void
+    {
+        config()->set('logging.default', 'single');
+
+        static::assertSame('failed', $this->checker->requirements()['status']);
+        static::assertStringStartsWith(
+            'You should set the log handler to `daily` mode.',
+            $this->checker->messages()['handler']
+        );
+    }
+
+    #[Test]
+    public function it_accepts_the_single_handler_when_single_logs_are_enabled(): void
+    {
+        config()->set('log-viewer.single.enabled', true);
+        config()->set('logging.default', 'single');
+
+        static::assertSame('success', $this->checker->requirements()['status']);
+        static::assertEmpty($this->checker->messages()['handler']);
+    }
+
+    #[Test]
+    public function it_accepts_a_stack_that_contains_a_supported_channel(): void
+    {
+        config()->set('logging.default', 'stack');
+        config()->set('logging.channels.stack', ['driver' => 'stack', 'channels' => ['slack', 'daily']]);
+
+        static::assertSame('success', $this->checker->requirements()['status']);
+    }
+
+    #[Test]
+    public function it_rejects_a_stack_without_a_supported_channel(): void
+    {
+        config()->set('log-viewer.single.enabled', true);
+        config()->set('logging.default', 'stack');
+        config()->set('logging.channels.stack', ['driver' => 'stack', 'channels' => ['slack', 'syslog']]);
+
+        static::assertSame('failed', $this->checker->requirements()['status']);
+        static::assertStringStartsWith(
+            'You should set the log handler to `daily` or `single` mode.',
+            $this->checker->messages()['handler']
+        );
+    }
+
+    #[Test]
+    public function it_reports_the_single_log_file_as_valid_when_single_logs_are_enabled(): void
+    {
+        config()->set('log-viewer.single.enabled', true);
+
+        $messages = $this->checker->messages();
+
+        static::assertArrayNotHasKey('laravel.log', $messages['files']);
+        static::assertCount(2, $messages['files']);
+    }
 }

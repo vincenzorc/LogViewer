@@ -66,6 +66,9 @@ keep it and add a gate that grants access to the same users. If you published `c
 its `route.attributes.middleware` default is still `null`: change it to `['web']` (or set `ARCANEDEV_LOGVIEWER_MIDDLEWARE`)
 so the gate can see the authenticated user.
 
+Also since `1.1.0`, entries of the `single` log file (`laravel.log`) are listed as read-only days next to the daily
+files. Set `log-viewer.single.enabled` to `false` to keep the previous behavior.
+
 The only internal change is that `arcanedev/support` is no longer required. If your own code extended `Arcanedev\LogViewer\Http\Routes\LogViewerRoute`,
 note that it no longer extends `Arcanedev\Support\Routing\RouteRegistrar`: it receives the `Illuminate\Routing\Router` through its constructor instead.
 
@@ -81,6 +84,7 @@ Feel free to check out the [releases](https://github.com/vincenzorc/LogViewer/re
   - Laravel `12.x` and `13.x` are supported (PHP `8.3+`).
   - Ready to use (Views, Routes, controllers &hellip; Out of the box) [Note: No need to publish assets]
   - View, paginate, filter, download and delete logs.
+  - Reads the `daily` and `single` log channels (the `single` file is split into read-only days).
   - Load a custom logs storage path.
   - Localized log levels.
   - Logs menu/tree generator.

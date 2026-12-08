@@ -45,12 +45,14 @@
                     @lang('Log info') :
 
                     <div class="group-btns pull-right">
-                        <a href="{{ route('log-viewer::logs.download', [$log->date]) }}" class="btn btn-xs btn-success">
-                            <i class="fa fa-download"></i> @lang('Download')
-                        </a>
-                        <a href="#delete-log-modal" class="btn btn-xs btn-danger" data-toggle="modal">
-                            <i class="fa fa-trash-o"></i> @lang('Delete')
-                        </a>
+                        @if (in_array($log->date, $dailyDates))
+                            <a href="{{ route('log-viewer::logs.download', [$log->date]) }}" class="btn btn-xs btn-success">
+                                <i class="fa fa-download"></i> @lang('Download')
+                            </a>
+                            <a href="#delete-log-modal" class="btn btn-xs btn-danger" data-toggle="modal">
+                                <i class="fa fa-trash-o"></i> @lang('Delete')
+                            </a>
+                        @endif
                     </div>
                 </div>
                 <div class="table-responsive">

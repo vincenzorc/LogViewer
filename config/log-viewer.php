@@ -23,6 +23,19 @@ return [
     ],
 
     /* -----------------------------------------------------------------
+     |  Single log file
+     | -----------------------------------------------------------------
+     |  Entries of the `single` channel file (inside the storage path) are grouped by day and listed next to the
+     |  daily log files. A date that also has a daily log file shows the daily file only.
+     */
+
+    'single'        => [
+        'enabled'  => true,
+
+        'filename' => 'laravel.log',
+    ],
+
+    /* -----------------------------------------------------------------
      |  Locale
      | -----------------------------------------------------------------
      |  Supported locales :

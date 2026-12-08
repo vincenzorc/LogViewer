@@ -7,6 +7,7 @@ namespace Arcanedev\LogViewer\Http\Controllers;
 use Arcanedev\LogViewer\Contracts\LogViewer as LogViewerContract;
 use Arcanedev\LogViewer\Entities\{LogEntry, LogEntryCollection};
 use Arcanedev\LogViewer\Exceptions\LogNotFoundException;
+use Arcanedev\LogViewer\Helpers\LogParser;
 use Arcanedev\LogViewer\Tables\StatsTable;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -87,7 +88,9 @@ class LogViewerController extends Controller
         $headers = $stats->header();
         $rows    = $this->paginate($stats->rows(), $request);
 
-        return $this->view('logs', compact('headers', 'rows'));
+        $dailyDates = $this->dailyDates();
+
+        return $this->view('logs', compact('headers', 'rows', 'dailyDates'));
     }
 
     /**
@@ -106,7 +109,9 @@ class LogViewerController extends Controller
         $levels  = $this->logViewer->levelsNames();
         $entries = $log->entries($level)->paginate($this->perPage);
 
-        return $this->view('show', compact('level', 'log', 'query', 'levels', 'entries'));
+        $dailyDates = $this->dailyDates();
+
+        return $this->view('show', compact('level', 'log', 'query', 'levels', 'entries', 'dailyDates'));
     }
 
     /**
@@ -128,7 +133,9 @@ class LogViewerController extends Controller
         $levels  = $this->logViewer->levelsNames();
         $entries = $this->logViewer->entries($date, $level)->paginate($this->perPage);
 
-        return $this->view('show', compact('level', 'log', 'query', 'levels', 'entries'));
+        $dailyDates = $this->dailyDates();
+
+        return $this->view('show', compact('level', 'log', 'query', 'levels', 'entries', 'dailyDates'));
     }
 
     /**
@@ -165,7 +172,9 @@ class LogViewerController extends Controller
             })
             ->paginate($this->perPage);
 
-        return $this->view('show', compact('level', 'log', 'query', 'levels', 'entries'));
+        $dailyDates = $this->dailyDates();
+
+        return $this->view('show', compact('level', 'log', 'query', 'levels', 'entries', 'dailyDates'));
     }
 
     /**
@@ -239,6 +248,19 @@ class LogViewerController extends Controller
             $this->perPage,
             $page,
             compact('path')
+        );
+    }
+
+    /**
+     * Get the dates that have a daily log file, the only ones that can be downloaded or deleted.
+     *
+     * @return array<int, string>
+     */
+    protected function dailyDates(): array
+    {
+        return array_map(
+            fn (string $path) => LogParser::extractDate(basename($path)),
+            $this->logViewer->files()
         );
     }
 

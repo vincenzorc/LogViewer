@@ -175,7 +175,7 @@ class LogChecker implements LogCheckerContract
     {
         $this->refresh();
 
-        return $this->isDaily() ? [
+        return $this->isSupportedHandler() ? [
             'status'  => 'success',
             'header'  => 'Application requirements fulfilled.',
             'message' => 'Are you ready to rock ?',
@@ -199,6 +199,42 @@ class LogChecker implements LogCheckerContract
     protected function isDaily()
     {
         return $this->isSameHandler(self::HANDLER_DAILY);
+    }
+
+    /**
+     * Is the log channel (or one of the channels of a stack) a supported handler ?
+     */
+    protected function isSupportedHandler(): bool
+    {
+        $supported = $this->singleFilename() === null
+            ? [self::HANDLER_DAILY]
+            : [self::HANDLER_DAILY, self::HANDLER_SINGLE];
+
+        return ! empty(array_intersect($this->channels(), $supported));
+    }
+
+    /**
+     * Get the configured log channels, expanding a stack channel into its channels.
+     *
+     * @return array<int, string>
+     */
+    private function channels(): array
+    {
+        if ($this->config->get("logging.channels.{$this->handler}.driver") !== 'stack') {
+            return [$this->handler];
+        }
+
+        return array_map('strtolower', (array) $this->config->get("logging.channels.{$this->handler}.channels", []));
+    }
+
+    /**
+     * Get the single log file name, or null when single log support is disabled.
+     */
+    private function singleFilename(): ?string
+    {
+        return $this->config->get('log-viewer.single.enabled', true)
+            ? $this->config->get('log-viewer.single.filename', 'laravel.log')
+            : null;
     }
 
     /**
@@ -244,9 +280,11 @@ class LogChecker implements LogCheckerContract
      */
     private function checkHandler()
     {
-        if ($this->isDaily()) return;
+        if ($this->isSupportedHandler()) return;
 
-        $this->messages['handler'] = 'You should set the log handler to `daily` mode. Please check the LogViewer wiki page (Requirements) for more details.';
+        $modes = $this->singleFilename() === null ? '`daily`' : '`daily` or `single`';
+
+        $this->messages['handler'] = "You should set the log handler to {$modes} mode. Please check the LogViewer wiki page (Requirements) for more details.";
     }
 
     /**
@@ -270,13 +308,14 @@ class LogChecker implements LogCheckerContract
         $filename = basename($path);
         $message  = "The log file [$filename] is valid.";
         $pattern  = $this->filesystem->getPattern();
+        $isSingle = $filename === $this->singleFilename();
 
-        if ($this->isSingleLogFile($filename)) {
+        if ( ! $isSingle && $this->isSingleLogFile($filename)) {
             $this->status = $status = false;
             $this->messages['files'][$filename] = $message =
                 "You have a single log file in your application, you should split the [$filename] into separate log files.";
         }
-        elseif ($this->isInvalidLogPattern($filename, $pattern)) {
+        elseif ( ! $isSingle && $this->isInvalidLogPattern($filename, $pattern)) {
             $this->status = $status = false;
             $this->messages['files'][$filename] = $message =
                 "The log file [$filename] has an invalid date, the format must be like {$pattern}.";

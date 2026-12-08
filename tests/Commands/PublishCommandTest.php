@@ -24,6 +24,7 @@ class PublishCommandTest extends TestCase
     {
         $this->deleteConfig();
         $this->deleteLocalizations();
+        $this->deleteViews();
 
         parent::tearDown();
     }
@@ -182,6 +183,12 @@ class PublishCommandTest extends TestCase
     /**
      * Delete lang folder
      */
+    private function deleteViews(): void
+    {
+        // Published views override the package views, so leaving them would make later tests render stale copies.
+        $this->illuminateFile()->deleteDirectory($this->app['config']['view.paths'][0].'/vendor/log-viewer');
+    }
+
     private function deleteLocalizations(): void
     {
         $path = $this->getLocalizationFolder();

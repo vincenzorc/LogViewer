@@ -45,12 +45,14 @@
                             <a href="{{ route('log-viewer::logs.show', [$date]) }}" class="btn btn-sm btn-info">
                                 <i class="fa fa-fw fa-search"></i>
                             </a>
-                            <a href="{{ route('log-viewer::logs.download', [$date]) }}" class="btn btn-sm btn-success">
-                                <i class="fa fa-fw fa-download"></i>
-                            </a>
-                            <a href="#delete-log-modal" class="btn btn-sm btn-danger" data-log-date="{{ $date }}">
-                                <i class="fa fa-fw fa-trash-o"></i>
-                            </a>
+                            @if (in_array($date, $dailyDates))
+                                <a href="{{ route('log-viewer::logs.download', [$date]) }}" class="btn btn-sm btn-success">
+                                    <i class="fa fa-fw fa-download"></i>
+                                </a>
+                                <a href="#delete-log-modal" class="btn btn-sm btn-danger" data-log-date="{{ $date }}">
+                                    <i class="fa fa-fw fa-trash-o"></i>
+                                </a>
+                            @endif
                         </td>
                     </tr>
                 @empty

@@ -41,12 +41,14 @@
                 <div class="card-header">
                     @lang('Log info') :
                     <div class="group-btns pull-right">
-                        <a href="{{ route('log-viewer::logs.download', [$log->date]) }}" class="btn btn-sm btn-success">
-                            <i class="fa fa-download"></i> @lang('Download')
-                        </a>
-                        <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#delete-log-modal">
-                            <i class="fa fa-trash-o"></i> @lang('Delete')
-                        </button>
+                        @if (in_array($log->date, $dailyDates))
+                            <a href="{{ route('log-viewer::logs.download', [$log->date]) }}" class="btn btn-sm btn-success">
+                                <i class="fa fa-download"></i> @lang('Download')
+                            </a>
+                            <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#delete-log-modal">
+                                <i class="fa fa-trash-o"></i> @lang('Delete')
+                            </button>
+                        @endif
                     </div>
                 </div>
                 <div class="table-responsive">

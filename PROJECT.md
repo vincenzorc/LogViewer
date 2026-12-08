@@ -4,7 +4,8 @@
 
 `vincenzorc/log-viewer` is a maintained fork of [ARCANEDEV/LogViewer](https://github.com/ARCANEDEV/LogViewer)
 (MIT, last upstream release `11.0.1`). It is a Laravel package that lists, reads, filters, searches, downloads and
-deletes Laravel `daily` log files through a web UI, a PHP API and Artisan commands.
+deletes Laravel `daily` log files, and reads the `single` log file split by day, through a web UI, a PHP API and
+Artisan commands.
 
 ## Compatibility and contracts
 
@@ -20,6 +21,12 @@ deletes Laravel `daily` log files through a web UI, a PHP API and Artisan comman
 - Authorization (since `1.1.0`): route middleware defaults to `['web']`; `Http/Middleware/Authorize` is always appended
   by `LogViewerRoute` and allows the `local` environment, otherwise the `viewLogViewer` gate (`Authorize::ABILITY`).
 - Dates passed to `Filesystem::path()/read()/delete()` must not contain `/`, `\` or null bytes (since `1.0.1`).
+- Single log file (since `1.1.0`): config `single.enabled|filename` (default `true`, `laravel.log`).
+  `Utilities\Filesystem` indexes it by day (byte ranges, cached per path/size/mtime for the instance) and merges those
+  dates into `dates()`/`read()`; a date with a daily file reads the daily file only. `path()`, `delete()`, `clear()`
+  and `logs()` stay daily-only. The controller passes `$dailyDates` so views hide download/delete for single-only dates.
+  `LogChecker` accepts `daily`, `single` (when enabled) or a `stack` channel that contains one of them.
+- `src/Contracts` are unchanged in `1.x` minor releases; new behavior lives in concrete classes and config.
 
 ## Architecture
 
@@ -45,6 +52,11 @@ composer validate --strict
 
 ## Limitations
 
-- Only the `daily` log channel file naming (`laravel-YYYY-MM-DD.log`) is supported, as upstream.
+- Only the `daily` file naming (`laravel-YYYY-MM-DD.log`) and one `single` file are supported. Single log dates use
+  the file's size and timestamps in the log info, and downloading one returns the `FilesystemException` (500) of an
+  unknown date.
+- Every request re-reads the log files it shows (the dashboard and list read all of them), as upstream.
 - `phpunit.xml.dist` defines no coverage report; pass `--coverage-*` flags explicitly (CI uses pcov).
+- Tests render the package views; `PublishCommandTest` deletes the views it publishes into the Testbench skeleton,
+  which would otherwise override them.
 - Composer blocks Laravel framework releases with open security advisories, so `prefer-lowest` resolution is not used in CI.

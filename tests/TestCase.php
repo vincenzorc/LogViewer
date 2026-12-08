@@ -102,6 +102,8 @@ abstract class TestCase extends BaseTestCase
         $config = $app['config'];
 
         $config->set('log-viewer.storage-path', $app['path.storage'].DIRECTORY_SEPARATOR.'logs');
+        // Most tests expect the `laravel.log` fixture to be ignored; single log tests enable it explicitly.
+        $config->set('log-viewer.single.enabled', false);
         $config->set('app.key', 'base64:'.base64_encode(str_repeat('k', 32)));
     }
 

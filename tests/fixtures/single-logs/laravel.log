@@ -1,0 +1,8 @@
+PHP Warning:  Output written before the first log entry.
+[2015-01-01 10:00:00] testing.ERROR: Single error on day one.
+Stack trace:
+#0 Single trace on day one
+[2015-01-01 11:00:00] testing.INFO: Single info on day one.
+[2015-01-02 09:00:00] testing.WARNING: Single warning on day two.
+[2015-01-03 08:00:00] testing.DEBUG: Single debug on day three.
+[2015-01-01 23:59:59] testing.NOTICE: Late single notice on day one.
