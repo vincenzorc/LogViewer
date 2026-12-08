@@ -43,6 +43,5 @@ composer validate --strict
 ## Limitations
 
 - Only the `daily` log channel file naming (`laravel-YYYY-MM-DD.log`) is supported, as upstream.
-- Not published on Packagist yet; install from the GitHub VCS repository.
 - `phpunit.xml.dist` defines no coverage report; pass `--coverage-*` flags explicitly (CI uses pcov).
 - Composer blocks Laravel framework releases with open security advisories, so `prefer-lowest` resolution is not used in CI.

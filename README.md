@@ -28,18 +28,7 @@ For Laravel `11.x` and below, use the original [`arcanedev/log-viewer`](https://
 
 ## Installation
 
-The package is not published on Packagist yet. Until then, install it from GitHub by adding the repository to your `composer.json`:
-
-```json
-"repositories": [
-    {
-        "type": "vcs",
-        "url": "https://github.com/vincenzorc/LogViewer"
-    }
-]
-```
-
-Then require it:
+Install the package with [Composer](https://getcomposer.org/):
 
 ```bash
 composer require vincenzorc/log-viewer:^1.0
@@ -48,7 +37,7 @@ composer require vincenzorc/log-viewer:^1.0
 ## Migrating from arcanedev/log-viewer
 
 1. Remove the original package: `composer remove arcanedev/log-viewer`.
-2. Require this fork as shown above. It declares `replace: arcanedev/log-viewer`, so both packages can never be installed together.
+2. Require this fork: `composer require vincenzorc/log-viewer:^1.0`. It declares `replace: arcanedev/log-viewer`, so both packages can never be installed together.
 3. Nothing else changes: the `Arcanedev\LogViewer` namespace, the `config/log-viewer.php` keys, the route names, the published views and translations, and the `log-viewer:*` Artisan commands are the same.
 
 The only internal change is that `arcanedev/support` is no longer required. If your own code extended `Arcanedev\LogViewer\Http\Routes\LogViewerRoute`,

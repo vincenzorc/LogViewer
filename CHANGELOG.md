@@ -4,7 +4,7 @@ All notable changes to `vincenzorc/log-viewer` are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/). Versions before `1.0.0` belong to the
 original [`arcanedev/log-viewer`](https://github.com/ARCANEDEV/LogViewer/releases) package.
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-08
 
 First release of the maintained fork, based on `arcanedev/log-viewer` `11.0.1`.
 
