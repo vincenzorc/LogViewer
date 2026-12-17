@@ -94,4 +94,82 @@ class LogEntryTest extends TestCase
             $entry->context()
         );
     }
+
+    #[Test]
+    public function it_extracts_the_env_from_channel_names_with_symbols(): void
+    {
+        $entry = new LogEntry(
+            'error',
+            '[2020-01-01 10:00:00] daily_single.ERROR: Message.',
+            "\n"
+        );
+
+        static::assertSame('daily_single', $entry->env);
+        static::assertSame('Message.', $entry->header);
+
+        $entry = new LogEntry(
+            'warning',
+            '[2020-01-01 10:00:00] my-channel2.WARNING: Message.',
+            "\n"
+        );
+
+        static::assertSame('my-channel2', $entry->env);
+        static::assertSame('Message.', $entry->header);
+    }
+
+    #[Test]
+    public function it_removes_only_the_channel_prefix_from_the_header(): void
+    {
+        $entry = new LogEntry(
+            'error',
+            '[2020-01-01 10:00:00] local.ERROR: Repeat local.ERROR: inside.',
+            "\n"
+        );
+
+        static::assertSame('Repeat local.ERROR: inside.', $entry->header);
+    }
+
+    #[Test]
+    public function it_removes_only_the_leading_date_from_the_header(): void
+    {
+        $entry = new LogEntry(
+            'error',
+            '[2020-01-01 10:00:00] local.ERROR: Failed at [2020-01-02 11:00:00].',
+            "\n"
+        );
+
+        static::assertSame('Failed at [2020-01-02 11:00:00].', $entry->header);
+    }
+
+    #[Test]
+    public function it_detects_an_empty_stack(): void
+    {
+        $entry = new LogEntry(
+            'error',
+            '[2020-01-01 10:00:00] local.ERROR: Message.',
+            ''
+        );
+
+        static::assertFalse($entry->hasStack());
+
+        $entry->stack = " \n";
+
+        static::assertFalse($entry->hasStack());
+
+        $entry->stack = "\n#0 trace";
+
+        static::assertTrue($entry->hasStack());
+    }
+
+    #[Test]
+    public function it_encodes_a_context_with_invalid_utf8_characters(): void
+    {
+        $entry = new LogEntry('error', '[2020-01-01 10:00:00] local.ERROR: Message.');
+        $entry->context = ['invalid' => "\xB1"];
+
+        $context = $entry->context();
+
+        static::assertIsString($context);
+        static::assertNotFalse(json_decode($context, true));
+    }
 }

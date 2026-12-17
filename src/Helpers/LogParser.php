@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Arcanedev\LogViewer\Helpers;
 
 use Arcanedev\LogViewer\Utilities\LogLevels;
-use Illuminate\Support\Str;
 
 /**
  * Class     LogParser
@@ -95,14 +94,12 @@ class LogParser
      */
     private static function parseRawData($raw)
     {
-        $pattern = '/\['.self::REGEX_DATETIME_PATTERN.'\].*/';
+        $pattern = '/^\['.self::REGEX_DATETIME_PATTERN.'\].*/m';
         preg_match_all($pattern, $raw, $headings);
         $data    = preg_split($pattern, $raw);
 
-        if ($data[0] < 1) {
-            $trash = array_shift($data);
-            unset($trash);
-        }
+        // The first split part is the text before the first entry, which has no matching heading.
+        array_shift($data);
 
         return [$headings, $data];
     }
@@ -116,27 +113,34 @@ class LogParser
      */
     private static function populateEntries($heading, $data, $key)
     {
-        foreach (LogLevels::all() as $level) {
-            if (static::hasLogLevel($heading[$key], $level)) {
-                static::$parsed[] = [
-                    'level'  => $level,
-                    'header' => $heading[$key],
-                    'stack'  => $data[$key]
-                ];
-            }
+        $level = static::extractLevel($heading[$key]);
+
+        if ($level === null) {
+            return;
         }
+
+        static::$parsed[] = [
+            'level'  => $level,
+            'header' => $heading[$key],
+            'stack'  => $data[$key] ?? null,
+        ];
     }
 
     /**
-     * Check if header has a log level.
+     * Extract the log level from the header prefix, ignoring the message and stack.
      *
      * @param  string  $heading
-     * @param  string  $level
      *
-     * @return bool
+     * @return string|null
      */
-    private static function hasLogLevel($heading, $level)
+    private static function extractLevel($heading)
     {
-        return Str::contains($heading, strtoupper(".{$level}:"));
+        if ( ! preg_match('/^\[[^\]]+\]\s*[^\s:]+\.([A-Z]+):/', $heading, $matches)) {
+            return null;
+        }
+
+        $level = strtolower($matches[1]);
+
+        return in_array($level, LogLevels::all(), true) ? $level : null;
     }
 }

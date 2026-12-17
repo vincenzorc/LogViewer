@@ -4,6 +4,21 @@ All notable changes to `vincenzorc/log-viewer` are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/). Versions before `1.0.0` belong to the
 original [`arcanedev/log-viewer`](https://github.com/ARCANEDEV/LogViewer/releases) package.
 
+## [Unreleased]
+
+### Fixed
+
+- `LogParser` now ignores text before the first log entry, only recognizes entry headers at the start of a line
+  (timestamps inside stack traces no longer split entries), and detects a single level from the header prefix (a
+  `.LEVEL:` inside the message no longer creates a duplicate entry).
+- `LogEntry` extracts the channel name from channels containing underscores, hyphens or digits, removes only the
+  leading date/channel/context from the header, treats empty stacks as absent, and encodes contexts with invalid UTF-8
+  without throwing.
+- Invalid `page` or `query` request values (non-numeric, arrays) no longer cause a `500` error on the log pages and the
+  paginators.
+- The delete endpoint validates `date` and catches `FilesystemException`: missing, empty or non-string values respond
+  `422`, and unknown or single-log-only dates respond `404` with a JSON error.
+
 ## [1.1.0] - 2026-12-08
 
 ### Security

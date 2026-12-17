@@ -188,7 +188,7 @@ class LogEntry implements Arrayable, Jsonable, JsonSerializable
      */
     public function stack()
     {
-        return trim(htmlentities($this->stack));
+        return trim(htmlentities((string) $this->stack));
     }
 
     /**
@@ -196,7 +196,9 @@ class LogEntry implements Arrayable, Jsonable, JsonSerializable
      */
     public function context(int $options = JSON_PRETTY_PRINT): string
     {
-        return json_encode($this->context, $options);
+        $json = json_encode($this->context, $options | JSON_INVALID_UTF8_SUBSTITUTE);
+
+        return $json === false ? '{}' : $json;
     }
 
     /* -----------------------------------------------------------------
@@ -245,7 +247,7 @@ class LogEntry implements Arrayable, Jsonable, JsonSerializable
      */
     public function toJson($options = 0)
     {
-        return json_encode($this->toArray(), $options);
+        return json_encode($this->toArray(), $options | JSON_INVALID_UTF8_SUBSTITUTE);
     }
 
     /**
@@ -268,7 +270,7 @@ class LogEntry implements Arrayable, Jsonable, JsonSerializable
      */
     public function hasStack()
     {
-        return $this->stack !== "\n";
+        return trim((string) $this->stack) !== '';
     }
 
     /**
@@ -296,18 +298,23 @@ class LogEntry implements Arrayable, Jsonable, JsonSerializable
     private function cleanHeader($header)
     {
         // REMOVE THE DATE
-        $header = preg_replace('/\['.LogParser::REGEX_DATETIME_PATTERN.'\][ ]/', '', $header);
+        $header = preg_replace('/^\['.LogParser::REGEX_DATETIME_PATTERN.'\]\s*/', '', $header, 1);
 
         // EXTRACT ENV
-        if (preg_match('/^[a-z]+.[A-Z]+:/', $header, $out)) {
-            $this->setEnv($out[0]);
-            $header = trim(str_replace($out[0], '', $header));
+        if (preg_match('/^([^\s:]+)\.([A-Z]+):/', $header, $out)) {
+            $this->setEnv($out[1]);
+            $header = substr($header, strlen($out[0]));
         }
 
         // EXTRACT CONTEXT (Regex from https://stackoverflow.com/a/21995025)
         preg_match_all('/{(?:[^{}]|(?R))*}/x', $header, $out);
         if (isset($out[0][0]) && ! is_null($context = json_decode($out[0][0], true))) {
-            $header = str_replace($out[0][0], '', $header);
+            $position = strpos($header, $out[0][0]);
+
+            if ($position !== false) {
+                $header = substr_replace($header, '', $position, strlen($out[0][0]));
+            }
+
             $this->setContext($context);
         }
 

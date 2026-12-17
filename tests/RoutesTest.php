@@ -252,12 +252,72 @@ class RoutesTest extends TestCase
     }
 
     #[Test]
-    public function it_must_throw_log_not_found_exception_on_delete(): void
+    public function it_responds_not_found_when_deleting_a_missing_log(): void
     {
         $response = $this->delete(route('log-viewer::logs.delete'), ['date' => '0000-00-00'], ['HTTP_X-Requested-With' => 'XMLHttpRequest']);
 
-        static::assertInstanceOf(\Arcanedev\LogViewer\Exceptions\FilesystemException::class, $response->exception);
-        static::assertStringStartsWith('The log(s) could not be located at : ', $response->exception->getMessage());
+        $response->assertNotFound();
+        $response->assertJson(['result' => 'error']);
+        static::assertStringStartsWith('The log(s) could not be located at : ', $response->json('message'));
+    }
+
+    #[Test]
+    #[DataProvider('provideInvalidDeleteDates')]
+    public function it_requires_a_valid_date_to_delete_a_log(array $data): void
+    {
+        $response = $this->delete(route('log-viewer::logs.delete'), $data, ['HTTP_X-Requested-With' => 'XMLHttpRequest']);
+
+        $response->assertUnprocessable();
+        $response->assertExactJson([
+            'result'  => 'error',
+            'message' => 'The date field is required.',
+        ]);
+    }
+
+    public static function provideInvalidDeleteDates(): array
+    {
+        return [
+            'missing' => [[]],
+            'null'    => [['date' => null]],
+            'empty'   => [['date' => '']],
+            'array'   => [['date' => ['2015-01-01']]],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('provideInvalidPageValues')]
+    public function it_ignores_an_invalid_page_parameter(string|array $page): void
+    {
+        $query = http_build_query(['page' => $page]);
+
+        $this->get(route('log-viewer::logs.list').'?'.$query)->assertSuccessful();
+        $this->get(route('log-viewer::logs.show', ['2015-01-01']).'?'.$query)->assertSuccessful();
+        $this->get(route('log-viewer::logs.filter', ['2015-01-01', 'error']).'?'.$query)->assertSuccessful();
+        $this->get(route('log-viewer::logs.search', ['2015-01-01', 'all']).'?'.http_build_query([
+            'page'  => $page,
+            'query' => 'error',
+        ]))->assertSuccessful();
+    }
+
+    public static function provideInvalidPageValues(): array
+    {
+        return [
+            'non numeric' => ['abc'],
+            'array'       => [['1']],
+            'zero'        => ['0'],
+            'negative'    => ['-2'],
+        ];
+    }
+
+    #[Test]
+    public function it_ignores_a_non_scalar_query_parameter(): void
+    {
+        $query = http_build_query(['query' => ['error']]);
+
+        $this->get(route('log-viewer::logs.show', ['2015-01-01']).'?'.$query)->assertSuccessful();
+        $this->get(route('log-viewer::logs.filter', ['2015-01-01', 'error']).'?'.$query)->assertSuccessful();
+        $this->get(route('log-viewer::logs.search', ['2015-01-01', 'all']).'?'.$query)
+             ->assertRedirect(route('log-viewer::logs.show', ['2015-01-01']));
     }
 
     #[Test]
@@ -269,7 +329,8 @@ class RoutesTest extends TestCase
         try {
             $response = $this->delete(route('log-viewer::logs.delete'), compact('date'), ['HTTP_X-Requested-With' => 'XMLHttpRequest']);
 
-            static::assertInstanceOf(\Arcanedev\LogViewer\Exceptions\FilesystemException::class, $response->exception);
+            $response->assertNotFound();
+            $response->assertJson(['result' => 'error']);
             static::assertFileExists($probe);
         }
         finally {

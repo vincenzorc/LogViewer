@@ -6,6 +6,7 @@ namespace Arcanedev\LogViewer\Tests\Entities;
 
 use Arcanedev\LogViewer\Entities\LogEntryCollection;
 use Arcanedev\LogViewer\Tests\TestCase;
+use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
@@ -112,6 +113,19 @@ class LogEntryCollectionTest extends TestCase
                 static::assertEquals($level, $item['name']);
                 static::assertSame(($level === 'all') ? 8 : 1, $item['count']);
             }
+        }
+    }
+
+    #[Test]
+    public function it_ignores_an_invalid_page_parameter_when_paginating(): void
+    {
+        foreach (['abc', ['1']] as $page) {
+            $this->app->instance('request', Request::create('/logs/2015-01-01', 'GET', ['page' => $page]));
+
+            $paginated = $this->getEntries('2015-01-01')->paginate();
+
+            static::assertSame(1, $paginated->currentPage());
+            static::assertCount(8, $paginated->items());
         }
     }
 

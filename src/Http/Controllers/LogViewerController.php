@@ -107,7 +107,7 @@ class LogViewerController extends Controller
     {
         $level   = 'all';
         $log     = $this->getLogOrFail($date);
-        $query   = $request->get('query');
+        $query   = $this->resolveQuery($request);
         $levels  = $this->logViewer->levelsNames();
         $entries = $log->entries($level)->paginate($this->perPage);
 
@@ -131,7 +131,7 @@ class LogViewerController extends Controller
             return redirect()->route($this->showRoute, [$date]);
 
         $log     = $this->getLogOrFail($date);
-        $query   = $request->get('query');
+        $query   = $this->resolveQuery($request);
         $levels  = $this->logViewer->levelsNames();
         $entries = $this->logViewer->entries($date, $level)->paginate($this->perPage);
 
@@ -151,7 +151,7 @@ class LogViewerController extends Controller
      */
     public function search(Request $request, $date, $level = 'all')
     {
-        $query   = $request->get('query');
+        $query   = $this->resolveQuery($request);
 
         if (is_null($query))
             return redirect()->route($this->showRoute, [$date]);
@@ -160,7 +160,9 @@ class LogViewerController extends Controller
         $levels  = $this->logViewer->levelsNames();
         $needles = array_map(function ($needle) {
             return Str::lower($needle);
-        }, array_filter(explode(' ', $query)));
+        }, array_filter(explode(' ', $query), function ($needle) {
+            return $needle !== '';
+        }));
         $entries = $log->entries($level)
             ->unless(empty($needles), function (LogEntryCollection $entries) use ($needles) {
                 return $entries->filter(function (LogEntry $entry) use ($needles) {
@@ -212,8 +214,25 @@ class LogViewerController extends Controller
 
         $date = $request->input('date');
 
+        if ( ! is_string($date) || trim($date) === '') {
+            return response()->json([
+                'result'  => 'error',
+                'message' => 'The date field is required.',
+            ], 422);
+        }
+
+        try {
+            $deleted = $this->logViewer->delete($date);
+        }
+        catch (FilesystemException $e) {
+            return response()->json([
+                'result'  => 'error',
+                'message' => $e->getMessage(),
+            ], 404);
+        }
+
         return response()->json([
-            'result' => $this->logViewer->delete($date) ? 'success' : 'error'
+            'result' => $deleted ? 'success' : 'error'
         ]);
     }
 
@@ -249,7 +268,7 @@ class LogViewerController extends Controller
     protected function paginate(array $data, Request $request)
     {
         $data = new Collection($data);
-        $page = $request->get('page', 1);
+        $page = $this->resolvePage($request);
         $path = $request->url();
 
         return new LengthAwarePaginator(
@@ -259,6 +278,26 @@ class LogViewerController extends Controller
             $page,
             compact('path')
         );
+    }
+
+    /**
+     * Resolve a valid page number from the request.
+     */
+    protected function resolvePage(Request $request): int
+    {
+        $page = $request->get('page', 1);
+
+        return is_scalar($page) && is_numeric($page) ? max(1, (int) $page) : 1;
+    }
+
+    /**
+     * Resolve a scalar search query from the request.
+     */
+    protected function resolveQuery(Request $request): ?string
+    {
+        $query = $request->get('query');
+
+        return is_scalar($query) ? (string) $query : null;
     }
 
     /**

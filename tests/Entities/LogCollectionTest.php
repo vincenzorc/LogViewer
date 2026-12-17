@@ -7,6 +7,7 @@ namespace Arcanedev\LogViewer\Tests\Entities;
 use Arcanedev\LogViewer\Entities\LogCollection;
 use Arcanedev\LogViewer\Exceptions\LogNotFoundException;
 use Arcanedev\LogViewer\Tests\TestCase;
+use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
@@ -188,5 +189,18 @@ class LogCollectionTest extends TestCase
         $this->expectExceptionMessage('Log not found in this date [2222-01-01]');
 
         $this->logs->log('2222-01-01');
+    }
+
+    #[Test]
+    public function it_ignores_an_invalid_page_parameter_when_paginating(): void
+    {
+        foreach (['abc', ['1']] as $page) {
+            $this->app->instance('request', Request::create('/logs', 'GET', ['page' => $page]));
+
+            $paginated = $this->logs->paginate();
+
+            static::assertSame(1, $paginated->currentPage());
+            static::assertCount(2, $paginated->items());
+        }
     }
 }

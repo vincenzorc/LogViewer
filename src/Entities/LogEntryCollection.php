@@ -48,6 +48,7 @@ class LogEntryCollection extends LazyCollection
     public function paginate($perPage = 20)
     {
         $page = request()->get('page', 1);
+        $page = is_scalar($page) && is_numeric($page) ? max(1, (int) $page) : 1;
         $path = request()->url();
 
         return new LengthAwarePaginator(

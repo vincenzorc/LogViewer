@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Arcanedev\LogViewer\Tests;
 
-use Arcanedev\LogViewer\Exceptions\FilesystemException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -107,7 +106,8 @@ class SingleLogRoutesTest extends TestCase
     {
         $response = $this->delete(route('log-viewer::logs.delete'), ['date' => '2015-01-03'], ['HTTP_X-Requested-With' => 'XMLHttpRequest']);
 
-        static::assertInstanceOf(FilesystemException::class, $response->exception);
+        $response->assertNotFound();
+        $response->assertJson(['result' => 'error']);
         static::assertFileExists(static::fixturePath('single-logs/laravel.log'));
     }
 
