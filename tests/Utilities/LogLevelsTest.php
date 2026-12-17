@@ -106,4 +106,14 @@ class LogLevelsTest extends TestCase
             );
         }
     }
+
+    #[Test]
+    public function it_resolves_the_auto_locale_when_translating(): void
+    {
+        $this->app->setLocale('es');
+        $this->levels->setLocale('auto');
+
+        static::assertSame('Errores', $this->levels->get('error', 'auto'));
+        static::assertSame('Errores', $this->levels->names('auto')['error']);
+    }
 }

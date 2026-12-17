@@ -257,9 +257,7 @@
 
             @unless (empty(log_styler()->toHighlight()))
                 @php
-                    $htmlHighlight = version_compare(PHP_VERSION, '7.4.0') >= 0
-                        ? join('|', log_styler()->toHighlight())
-                        : join(log_styler()->toHighlight(), '|');
+                    $htmlHighlight = implode('|', log_styler()->toHighlight());
                 @endphp
 
                 $('.stack-content').each(function() {

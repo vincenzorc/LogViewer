@@ -49,8 +49,8 @@ class StatsTable extends AbstractTable
     {
         return array_merge_recursive(
             [
-                'date' => __('Date'),
-                'all'  => __('All'),
+                'date' => __('Date', [], $this->locale),
+                'all'  => __('All', [], $this->locale),
             ],
             $this->levels->names($this->locale)
         );

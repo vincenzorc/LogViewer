@@ -12,7 +12,7 @@
             <thead>
                 <tr>
                     @foreach($headers as $key => $header)
-                    <th scope="col" class="{{ $key == 'date' ? 'text-left' : 'text-center' }}">
+                    <th scope="col" class="{{ $key == 'date' ? 'text-start' : 'text-center' }}">
                         @if ($key == 'date')
                             <span class="badge text-bg-info">{{ $header }}</span>
                         @else
@@ -29,7 +29,7 @@
                 @forelse($rows as $date => $row)
                     <tr>
                         @foreach($row as $key => $value)
-                            <td class="{{ $key == 'date' ? 'text-left' : 'text-center' }}">
+                            <td class="{{ $key == 'date' ? 'text-start' : 'text-center' }}">
                                 @if ($key == 'date')
                                     <span class="badge text-bg-primary">{{ $value }}</span>
                                 @elseif ($value == 0)
@@ -108,10 +108,10 @@
                     event.preventDefault()
 
                     let date = event.currentTarget.getAttribute('data-log-date')
-                    let message = "{{ __('Are you sure you want to delete this log file: :date ?') }}"
+                    let message = @json(__('Are you sure you want to delete this log file: :date ?'))
 
                     deleteLogForm.querySelector('input[name=date]').value = date
-                    deleteLogModalElt.querySelector('.modal-body p').innerHTML = message.replace(':date', date)
+                    deleteLogModalElt.querySelector('.modal-body p').textContent = message.replace(':date', date)
 
                     deleteLogModal.show()
                 })
@@ -153,7 +153,7 @@
 
             deleteLogModalElt.addEventListener('hidden.bs.modal', () => {
                 deleteLogForm.querySelector('input[name=date]').value = ''
-                deleteLogModalElt.querySelector('.modal-body p').innerHTML = ''
+                deleteLogModalElt.querySelector('.modal-body p').textContent = ''
             })
         })
     </script>

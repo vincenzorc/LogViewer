@@ -4,6 +4,25 @@ All notable changes to `vincenzorc/log-viewer` are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/). Versions before `1.0.0` belong to the
 original [`arcanedev/log-viewer`](https://github.com/ARCANEDEV/LogViewer/releases) package.
 
+## [Unreleased]
+
+### Added
+
+- Completed the UI translations for every supported locale (including the new `en.json`): all log viewer labels,
+  actions, pagination, search and delete prompts are now translated.
+
+### Fixed
+
+- Bootstrap 5 theme now uses Bootstrap 5 markup (`data-bs-*`, `me-*`, `float-*`, `text-start`) and the Chart.js 4
+  `plugins.legend` option, fixing the mobile navbar collapse and chart legend placement.
+- Bootstrap 3 theme uses the existing empty-log message translation instead of the nonexistent
+  `log-viewer::general.empty-logs` key.
+- `LogLevels` resolves the `auto` locale correctly, and `StatsTable` headers use the configured table locale instead
+  of the application locale.
+- Delete confirmations embed translations with `@json` and render the message as text, so translations containing
+  quotes no longer break the script.
+- The publish command test now verifies the published JSON translation files and locale coverage.
+
 ## [1.2.0] - 2026-12-17
 
 ### Fixed

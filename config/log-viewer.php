@@ -39,8 +39,8 @@ return [
      |  Locale
      | -----------------------------------------------------------------
      |  Supported locales :
-     |    'auto', 'ar', 'bg', 'de', 'en', 'es', 'et', 'fa', 'fr', 'hu', 'hy', 'id', 'it', 'ja', 'ko', 'nl',
-     |    'pl', 'pt-BR', 'ro', 'ru', 'sv', 'th', 'tr', 'zh-TW', 'zh'
+     |    'auto', 'ar', 'bg', 'bn', 'de', 'en', 'es', 'et', 'fa', 'fr', 'he', 'hu', 'hy', 'id', 'it', 'ja',
+     |    'ko', 'ms', 'nl', 'pl', 'pt-BR', 'ro', 'ru', 'si', 'sv', 'th', 'tr', 'uk', 'uz', 'zh-TW', 'zh'
      */
 
     'locale'        => 'auto',

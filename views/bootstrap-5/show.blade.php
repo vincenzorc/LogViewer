@@ -40,7 +40,7 @@
             <div class="card mb-4">
                 <div class="card-header">
                     @lang('Log info') :
-                    <div class="group-btns pull-right">
+                    <div class="group-btns float-end">
                         @if (in_array($log->date, $dailyDates))
                             <a href="{{ route('log-viewer::logs.download', [$log->date]) }}" class="btn btn-sm btn-success">
                                 <i class="fa fa-download"></i> @lang('Download')
@@ -103,7 +103,7 @@
             <div class="card mb-4">
                 @if ($entries->hasPages())
                     <div class="card-header">
-                        <span class="badge text-bg-info float-right">
+                        <span class="badge text-bg-info float-end">
                             {{ __('Page :current of :last', ['current' => $entries->currentPage(), 'last' => $entries->lastPage()]) }}
                         </span>
                     </div>
@@ -259,9 +259,7 @@
 
             @unless (empty(log_styler()->toHighlight()))
                 @php
-                    $htmlHighlight = version_compare(PHP_VERSION, '7.4.0') >= 0
-                        ? join('|', log_styler()->toHighlight())
-                        : join(log_styler()->toHighlight(), '|');
+                    $htmlHighlight = implode('|', log_styler()->toHighlight());
                 @endphp
 
                 document.querySelectorAll('.stack-content').forEach((elt) => {

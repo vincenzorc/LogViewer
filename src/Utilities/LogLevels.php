@@ -178,6 +178,10 @@ class LogLevels implements LogLevelsContract
             LogLevel::DEBUG     => 'Debug',
         ];
 
-        return $this->translator->get(Arr::get($translations, $key, $key), [], $locale ?: $this->getLocale());
+        if (is_null($locale) || $locale === '' || $locale === 'auto') {
+            $locale = $this->getLocale();
+        }
+
+        return $this->translator->get(Arr::get($translations, $key, $key), [], $locale);
     }
 }

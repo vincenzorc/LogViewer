@@ -218,14 +218,14 @@
 </head>
 <body>
     <nav class="navbar navbar-expand-md navbar-dark sticky-top bg-dark p-0">
-        <a href="{{ route('log-viewer::dashboard') }}" class="navbar-brand mr-0">
+        <a href="{{ route('log-viewer::dashboard') }}" class="navbar-brand me-0">
             <i class="fa fa-fw fa-book"></i> LogViewer
         </a>
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav mr-auto">
+            <ul class="navbar-nav me-auto">
                 <li class="nav-item {{ Route::is('log-viewer::dashboard') ? 'active' : '' }}">
                     <a href="{{ route('log-viewer::dashboard') }}" class="nav-link">
                         <i class="fa fa-dashboard"></i> @lang('Dashboard')
@@ -249,10 +249,10 @@
     {{-- Footer --}}
     <footer class="main-footer">
         <div class="container-fluid">
-            <p class="text-muted pull-left">
+            <p class="text-muted float-start">
                 LogViewer - <span class="badge text-bg-info">version {{ log_viewer()->version() }}</span>
             </p>
-            <p class="text-muted pull-right">
+            <p class="text-muted float-end">
                 Created with <i class="fa fa-heart"></i> by ARCANEDEV <sup>&copy;</sup>
             </p>
         </div>

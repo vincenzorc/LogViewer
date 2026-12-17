@@ -132,6 +132,24 @@ class StatsTableTest extends TestCase
         static::assertTable($logFactory->statsTable());
     }
 
+    #[Test]
+    public function it_uses_the_table_locale_for_the_header(): void
+    {
+        $this->app->setLocale('en');
+        $this->app['config']->set('log-viewer.locale', 'es');
+
+        $table = StatsTable::make(
+            $this->getLogViewerInstance()->stats(),
+            $this->getLogLevelsInstance()
+        );
+
+        $header = $table->header();
+
+        static::assertSame('Fecha', $header['date']);
+        static::assertSame('Todos', $header['all']);
+        static::assertSame('Errores', $header['error']);
+    }
+
     /* -----------------------------------------------------------------
      |  Custom Assertions
      | -----------------------------------------------------------------

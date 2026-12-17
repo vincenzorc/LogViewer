@@ -43,8 +43,10 @@
                 type: 'doughnut',
                 data: {!! $chartData !!},
                 options: {
-                    legend: {
-                        position: 'bottom'
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
                     }
                 }
             });

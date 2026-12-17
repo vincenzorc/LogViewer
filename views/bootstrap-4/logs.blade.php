@@ -107,10 +107,10 @@
             $("a[href='#delete-log-modal']").on('click', function(event) {
                 event.preventDefault();
                 var date    = $(this).data('log-date'),
-                    message = "{{ __('Are you sure you want to delete this log file: :date ?') }}";
+                    message = @json(__('Are you sure you want to delete this log file: :date ?'));
 
                 deleteLogForm.find('input[name=date]').val(date);
-                deleteLogModal.find('.modal-body p').html(message.replace(':date', date));
+                deleteLogModal.find('.modal-body p').text(message.replace(':date', date));
 
                 deleteLogModal.modal('show');
             });
@@ -147,7 +147,7 @@
 
             deleteLogModal.on('hidden.bs.modal', function() {
                 deleteLogForm.find('input[name=date]').val('');
-                deleteLogModal.find('.modal-body p').html('');
+                deleteLogModal.find('.modal-body p').text('');
             });
         });
     </script>

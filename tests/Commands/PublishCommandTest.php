@@ -118,17 +118,25 @@ class PublishCommandTest extends TestCase
      */
     protected function assertHasLocalizationFiles(): void
     {
-        $path        = $this->getLocalizationFolder();
-        $directories = $this->illuminateFile()->directories($path);
-        $locales     = array_map('basename', $directories);
+        $path = $this->getLocalizationFolder();
 
-        static::assertEmpty(
-            $missing = array_diff($locales, static::$locales),
-            'The locales ['.implode(', ', $missing).'] are missing in the Arcanedev\\LogViewer\\Tests\\TestCase::$locales (line 29) for tests purposes.'
+        static::assertNotFalse($path, 'The published translations directory does not exist.');
+
+        $files   = array_map('strval', $this->illuminateFile()->files($path));
+        $locales = array_map(fn (string $file) => basename($file, '.json'), $files);
+
+        static::assertEqualsCanonicalizing(
+            static::$locales,
+            $locales,
+            'The locales in tests/TestCase.php must match the translation JSON files.'
         );
 
-        foreach ($directories as $directory) {
-            static::assertFileExists($directory . '/levels.php');
+        foreach ($files as $file) {
+            static::assertSame('json', $this->illuminateFile()->extension($file));
+            static::assertIsArray(
+                json_decode($this->illuminateFile()->get($file), true),
+                basename($file).' must contain valid JSON.'
+            );
         }
     }
 
