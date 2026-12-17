@@ -9,7 +9,7 @@ Artisan commands.
 
 ## Compatibility and contracts
 
-- PHP `^8.3`, Laravel `^12.0|^13.0`. Package version `1.2.0` (`Arcanedev\LogViewer\LogViewer::VERSION`).
+- PHP `^8.3`, Laravel `^12.0|^13.0`. Package version `1.3.0` (`Arcanedev\LogViewer\LogViewer::VERSION`).
 - `composer.json` declares `replace: arcanedev/log-viewer`; the PHP namespace stays `Arcanedev\LogViewer` on purpose
   so existing applications migrate by changing only the Composer package name.
 - Public contracts preserved from upstream: config keys in `config/log-viewer.php`, route names `log-viewer::*`,

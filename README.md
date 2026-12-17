@@ -2,7 +2,6 @@
 
 [![Github Workflow Status][badge_build]][link-github-status]
 [![Coverage Status][badge_coverage]][link-scrutinizer]
-[![Scrutinizer Code Quality][badge_quality]][link-scrutinizer]
 [![SensioLabs Insight][badge_insight]][link-insight]
 [![Github Issues][badge_issues]][link-github-issues]
 
@@ -162,7 +161,6 @@ If you discover any security related issues, please report them privately throug
 [badge_license]:      https://img.shields.io/github/license/vincenzorc/LogViewer.svg?style=flat-square
 [badge_build]:        https://img.shields.io/github/actions/workflow/status/vincenzorc/LogViewer/run-tests.yml?style=flat-square
 [badge_coverage]:     https://img.shields.io/scrutinizer/coverage/g/ARCANEDEV/LogViewer.svg?style=flat-square
-[badge_quality]:      https://img.shields.io/scrutinizer/g/ARCANEDEV/LogViewer.svg?style=flat-square
 [badge_insight]:      https://img.shields.io/sensiolabs/i/d6b4587a-e00d-4dac-98db-f979731fdc4d.svg?style=flat-square
 [badge_issues]:       https://img.shields.io/github/issues/vincenzorc/LogViewer.svg?style=flat-square
 [badge_package]:      https://img.shields.io/badge/package-vincenzorc/log--viewer-blue.svg?style=flat-square
