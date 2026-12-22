@@ -59,6 +59,13 @@ class TranslationsTest extends TestCase
         static::assertSame('Panel', trans('Dashboard'));
         static::assertSame('Eliminar archivo de log', trans('Delete log file'));
         static::assertSame('5 resultados', trans(':count results', ['count' => 5]));
+        static::assertSame('No se pudo eliminar el archivo de log.', trans('Unable to delete the log file.'));
+        static::assertSame(
+            'No hay entradas de log que coincidan con tu búsqueda.',
+            trans('No log entries match your search.')
+        );
+        static::assertSame('Buscar', trans('Search'));
+        static::assertSame('Ver log', trans('View log'));
         static::assertSame(
             'Página 1 de 3',
             __('Page :current of :last', ['current' => 1, 'last' => 3])

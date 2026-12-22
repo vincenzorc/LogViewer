@@ -37,5 +37,9 @@
     "Time": "시간",
     "Toggle navigation": "내비게이션 토글",
     "Type here to search": "검색어를 입력하세요",
-    "Updated at": "수정일"
+    "Updated at": "수정일",
+    "Unable to delete the log file.": "로그 파일을 삭제할 수 없습니다.",
+    "No log entries match your search.": "검색과 일치하는 로그 항목이 없습니다.",
+    "Search": "검색",
+    "View log": "로그 보기"
 }

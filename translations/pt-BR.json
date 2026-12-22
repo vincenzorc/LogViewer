@@ -37,5 +37,9 @@
     "Time": "Hora",
     "Toggle navigation": "Alternar navegação",
     "Type here to search": "Digite aqui para pesquisar",
-    "Updated at": "Atualizado em"
+    "Updated at": "Atualizado em",
+    "Unable to delete the log file.": "Não foi possível excluir o arquivo de log.",
+    "No log entries match your search.": "Nenhuma entrada de log corresponde à sua pesquisa.",
+    "Search": "Pesquisar",
+    "View log": "Ver log"
 }

@@ -45,7 +45,10 @@ Artisan commands.
   `log-viewer.route.enabled` is true it calls `Http/Routes/LogViewerRoute::map()`, which uses the injected `Router`.
 - `src/Http/Controllers/LogViewerController.php`: dashboard, list, show, filter, search, download, delete.
 - `src/Entities`, `src/Helpers/LogParser.php`, `src/Utilities`, `src/Tables`: parsing and presentation logic.
-- `views/bootstrap-3|4|5`: themes selected by `log-viewer.theme`. `translations/*.json`: level labels.
+- `views/bootstrap-3|4|5`: themes selected by `log-viewer.theme`. All themes share the UI behavior: active "Logs"
+  navigation on `log-viewer::logs.*`, dynamic `<title>`, trimmed search queries where blank means no search,
+  search clear preserving the level, translated inline delete errors with submit reset, accessible icon-only actions
+  and modals, and stack-only highlighting. `translations/*.json` holds every UI string.
 
 ## Commands
 

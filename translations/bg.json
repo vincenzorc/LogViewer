@@ -37,5 +37,9 @@
     "Time": "Време",
     "Toggle navigation": "Превключване на навигацията",
     "Type here to search": "Въведете тук за търсене",
-    "Updated at": "Обновен на"
+    "Updated at": "Обновен на",
+    "Unable to delete the log file.": "Файлът с журнала не можа да бъде изтрит.",
+    "No log entries match your search.": "Няма записи в журнала, отговарящи на търсенето ви.",
+    "Search": "Търсене",
+    "View log": "Преглед на журнала"
 }

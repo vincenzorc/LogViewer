@@ -37,5 +37,9 @@
     "Time": "Masa",
     "Toggle navigation": "Togol navigasi",
     "Type here to search": "Taip di sini untuk mencari",
-    "Updated at": "Dikemas kini pada"
+    "Updated at": "Dikemas kini pada",
+    "Unable to delete the log file.": "Tidak dapat memadamkan fail log.",
+    "No log entries match your search.": "Tiada entri log yang sepadan dengan carian anda.",
+    "Search": "Cari",
+    "View log": "Lihat log"
 }

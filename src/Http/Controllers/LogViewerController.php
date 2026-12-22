@@ -153,8 +153,10 @@ class LogViewerController extends Controller
     {
         $query   = $this->resolveQuery($request);
 
-        if (is_null($query))
+        if (is_null($query) || trim($query) === '')
             return redirect()->route($this->showRoute, [$date]);
+
+        $query = trim($query);
 
         $log     = $this->getLogOrFail($date);
         $levels  = $this->logViewer->levelsNames();

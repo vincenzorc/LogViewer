@@ -37,5 +37,9 @@
     "Time": "Ora",
     "Toggle navigation": "Comută navigarea",
     "Type here to search": "Tastați aici pentru a căuta",
-    "Updated at": "Actualizat la"
+    "Updated at": "Actualizat la",
+    "Unable to delete the log file.": "Nu s-a putut șterge fișierul jurnal.",
+    "No log entries match your search.": "Nicio intrare de jurnal nu corespunde căutării dvs.",
+    "Search": "Căutare",
+    "View log": "Vizualizați jurnalul"
 }

@@ -4,6 +4,29 @@ All notable changes to `vincenzorc/log-viewer` are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/). Versions before `1.0.0` belong to the
 original [`arcanedev/log-viewer`](https://github.com/ARCANEDEV/LogViewer/releases) package.
 
+## [Unreleased]
+
+### Changed
+
+- The "Logs" navigation item is active on every `log-viewer::logs.*` route, and `<title>` is dynamic per page, date
+  and level.
+- Icon-only actions include `aria-label`/`title`, the Bootstrap 3, 4 and 5 delete modals expose `role="dialog"` and
+  `aria-labelledby`, and the log info table uses `<th scope="row">` labels.
+- Stack highlighting only targets stack entries (`.stack-content.log-stack`), leaving JSON context blocks intact.
+- The delete modal error and "no search results" messages were added to all 30 translation files.
+- The README preview screenshots were refreshed from a Laravel 13 application using the Bootstrap 5 theme and now
+  point to this fork's repository.
+
+### Fixed
+
+- Delete modals in the Bootstrap 3, 4 and 5 themes show a translated error inside the modal instead of a browser
+  `alert()`, reset the submit button on failure, and the Bootstrap 5 modal initializes from the element and handles
+  non-JSON error responses without throwing. The Bootstrap 3 delete-log selector is quoted so it matches the link.
+- Clearing a search on the log page now keeps the active level, and an empty or whitespace-only `query` is treated
+  as no search: the search route redirects to the log page and the clear-search control is hidden.
+- Search queries are trimmed before searching.
+- A search with no results now shows a distinct message instead of the empty-log-list message.
+
 ## [1.4.0] - 2026-12-22
 
 ### Changed

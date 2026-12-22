@@ -37,5 +37,9 @@
     "Time": "Tid",
     "Toggle navigation": "Växla navigering",
     "Type here to search": "Skriv här för att söka",
-    "Updated at": "Uppdaterad"
+    "Updated at": "Uppdaterad",
+    "Unable to delete the log file.": "Det gick inte att ta bort loggfilen.",
+    "No log entries match your search.": "Inga loggposter matchar din sökning.",
+    "Search": "Sök",
+    "View log": "Visa logg"
 }

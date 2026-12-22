@@ -37,5 +37,9 @@
     "Time": "Ժամ",
     "Toggle navigation": "Փոխել նավիգացիան",
     "Type here to search": "Մուտքագրեք այստեղ որոնելու համար",
-    "Updated at": "Թարմացված է"
+    "Updated at": "Թարմացված է",
+    "Unable to delete the log file.": "Չհաջողվեց ջնջել մատյանի ֆայլը։",
+    "No log entries match your search.": "Ոչ մի մատյանի գրառում չի համապատասխանում ձեր որոնմանը։",
+    "Search": "Որոնել",
+    "View log": "Դիտել մատյանը"
 }

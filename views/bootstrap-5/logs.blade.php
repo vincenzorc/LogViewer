@@ -1,5 +1,7 @@
 @extends('log-viewer::bootstrap-5._master')
 
+@section('title', 'LogViewer - '.__('Logs'))
+
 <?php /** @var  Illuminate\Pagination\LengthAwarePaginator  $rows */ ?>
 
 @section('content')
@@ -42,14 +44,14 @@
                             </td>
                         @endforeach
                         <td class="text-end">
-                            <a href="{{ route('log-viewer::logs.show', [$date]) }}" class="btn btn-sm btn-info">
+                            <a href="{{ route('log-viewer::logs.show', [$date]) }}" class="btn btn-sm btn-info" title="@lang('View log')" aria-label="@lang('View log')">
                                 <i class="fa fa-fw fa-search"></i>
                             </a>
                             @if (in_array($date, $dailyDates))
-                                <a href="{{ route('log-viewer::logs.download', [$date]) }}" class="btn btn-sm btn-success">
+                                <a href="{{ route('log-viewer::logs.download', [$date]) }}" class="btn btn-sm btn-success" title="@lang('Download')" aria-label="@lang('Download')">
                                     <i class="fa fa-fw fa-download"></i>
                                 </a>
-                                <a href="#delete-log-modal" class="btn btn-sm btn-danger" data-log-date="{{ $date }}">
+                                <a href="#delete-log-modal" class="btn btn-sm btn-danger" data-log-date="{{ $date }}" title="@lang('Delete')" aria-label="@lang('Delete')">
                                     <i class="fa fa-fw fa-trash-o"></i>
                                 </a>
                             @endif
@@ -71,7 +73,7 @@
 
 @section('modals')
     {{-- DELETE MODAL --}}
-    <div class="modal fade" id="delete-log-modal" tabindex="-1" aria-labelledby="delete-log-modal-label" aria-hidden="true">
+    <div class="modal fade" id="delete-log-modal" tabindex="-1" role="dialog" aria-labelledby="delete-log-modal-label" aria-hidden="true">
         <div class="modal-dialog">
             <form id="delete-log-form" action="{{ route('log-viewer::logs.delete') }}" method="POST">
                 {{ csrf_field() }}
@@ -83,6 +85,7 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
+                        <div class="alert alert-danger delete-log-error" role="alert" style="display: none;"></div>
                         <p></p>
                     </div>
                     <div class="modal-footer justify-content-between">
@@ -98,10 +101,28 @@
 @section('scripts')
     <script>
         ready(() => {
-            let deleteLogModal = new bootstrap.Modal('div#delete-log-modal')
-            let deleteLogModalElt = deleteLogModal._element
+            let deleteLogModalElt = document.querySelector('div#delete-log-modal')
+            let deleteLogModal = new bootstrap.Modal(deleteLogModalElt)
             let deleteLogForm = document.querySelector('form#delete-log-form')
-            let submitBtn = new bootstrap.Button(deleteLogForm.querySelector('button[type=submit]'))
+            let submitBtn = deleteLogForm.querySelector('button[type=submit]')
+            let submitBtnText = submitBtn.textContent
+            let errorBox = deleteLogForm.querySelector('.delete-log-error')
+            let errorMessage = @json(__('Unable to delete the log file.'))
+
+            const resetSubmitBtn = () => {
+                submitBtn.disabled = false
+                submitBtn.textContent = submitBtnText
+            }
+
+            const clearError = () => {
+                errorBox.textContent = ''
+                errorBox.style.display = 'none'
+            }
+
+            const showError = () => {
+                errorBox.textContent = errorMessage
+                errorBox.style.display = ''
+            }
 
             document.querySelectorAll("a[href='#delete-log-modal']").forEach((elt) => {
                 elt.addEventListener('click', (event) => {
@@ -113,13 +134,18 @@
                     deleteLogForm.querySelector('input[name=date]').value = date
                     deleteLogModalElt.querySelector('.modal-body p').textContent = message.replace(':date', date)
 
+                    clearError()
                     deleteLogModal.show()
                 })
             })
 
+            deleteLogModalElt.addEventListener('show.bs.modal', clearError)
+
             deleteLogForm.addEventListener('submit', (event) => {
                 event.preventDefault()
-                submitBtn.toggle('loading')
+                clearError()
+                submitBtn.disabled = true
+                submitBtn.textContent = submitBtn.dataset.loadingText || submitBtnText
 
                 fetch(event.currentTarget.getAttribute('action'), {
                     method: 'DELETE',
@@ -132,19 +158,21 @@
                         date: event.currentTarget.querySelector("input[name='date']").value,
                     })
                 })
-                    .then((resp) => resp.json())
-                    .then((resp) => {
-                        if (resp.result === 'success') {
+                    .then((resp) => resp.json().catch(() => ({})).then((data) => ({ ok: resp.ok, data })))
+                    .then(({ ok, data }) => {
+                        if (ok && data.result === 'success') {
                             deleteLogModal.hide()
                             location.reload()
                         }
                         else {
-                            alert('AJAX ERROR ! Check the console !')
-                            console.error(resp)
+                            resetSubmitBtn()
+                            showError()
+                            console.error(data)
                         }
                     })
                     .catch((err) => {
-                        alert('AJAX ERROR ! Check the console !')
+                        resetSubmitBtn()
+                        showError()
                         console.error(err)
                     })
 
@@ -154,6 +182,8 @@
             deleteLogModalElt.addEventListener('hidden.bs.modal', () => {
                 deleteLogForm.querySelector('input[name=date]').value = ''
                 deleteLogModalElt.querySelector('.modal-body p').textContent = ''
+                resetSubmitBtn()
+                clearError()
             })
         })
     </script>

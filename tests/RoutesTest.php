@@ -210,6 +210,44 @@ class RoutesTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('provideEmptySearchQueries')]
+    public function it_must_redirect_if_search_query_is_empty(string $query): void
+    {
+        $date  = '2015-01-01';
+        $level = 'all';
+
+        $this->get(route('log-viewer::logs.search', compact('date', 'level')).'?'.http_build_query(['query' => $query]))
+             ->assertRedirect(route('log-viewer::logs.show', [$date]));
+    }
+
+    public static function provideEmptySearchQueries(): array
+    {
+        return [
+            'empty'  => [''],
+            'spaces' => ['   '],
+        ];
+    }
+
+    #[Test]
+    public function it_trims_the_search_query(): void
+    {
+        $date  = '2015-01-01';
+        $level = 'all';
+
+        $response = $this->get(
+            route('log-viewer::logs.search', compact('date', 'level')).'?'.http_build_query(['query' => '  This is an error log.  '])
+        );
+
+        $response->assertSuccessful();
+
+        /** @var  \Illuminate\View\View  $view */
+        $view = $response->getOriginalContent();
+
+        static::assertSame('This is an error log.', $view->getData()['query']);
+        static::assertCount(1, $view->getData()['entries']);
+    }
+
+    #[Test]
     public function it_must_redirect_on_all_level(): void
     {
         $date     = '2015-01-01';

@@ -153,9 +153,9 @@ If you discover any security related issues, please report them privately throug
 
 ## PREVIEW
 
-![Dashboard](https://raw.githubusercontent.com/ARCANEDEV/LogViewer/master/_screenshots/1-dashboard.jpg)
-![Logs list](https://raw.githubusercontent.com/ARCANEDEV/LogViewer/master/_screenshots/2-logs-list.jpg)
-![Single log](https://raw.githubusercontent.com/ARCANEDEV/LogViewer/master/_screenshots/3-single-log.jpg)
+![Dashboard](https://raw.githubusercontent.com/vincenzorc/LogViewer/master/_screenshots/1-dashboard.jpg)
+![Logs list](https://raw.githubusercontent.com/vincenzorc/LogViewer/master/_screenshots/2-logs-list.jpg)
+![Single log](https://raw.githubusercontent.com/vincenzorc/LogViewer/master/_screenshots/3-single-log.jpg)
 
 [badge_laravel]:      https://img.shields.io/badge/Laravel-12.x%20%7C%2013.x-orange.svg?style=flat-square
 [badge_license]:      https://img.shields.io/github/license/vincenzorc/LogViewer.svg?style=flat-square

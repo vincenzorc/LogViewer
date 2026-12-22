@@ -37,5 +37,9 @@
     "Time": "時刻",
     "Toggle navigation": "ナビゲーションを切り替え",
     "Type here to search": "ここに入力して検索",
-    "Updated at": "更新日時"
+    "Updated at": "更新日時",
+    "Unable to delete the log file.": "ログファイルを削除できませんでした。",
+    "No log entries match your search.": "検索に一致するログエントリはありません。",
+    "Search": "検索",
+    "View log": "ログを表示"
 }

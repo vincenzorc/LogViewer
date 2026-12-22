@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>LogViewer - Created by ARCANEDEV</title>
+    <title>@yield('title', 'LogViewer')</title>
     <meta name="description" content="LogViewer">
     <meta name="author" content="ARCANEDEV">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
@@ -300,7 +300,7 @@
                             <i class="fa fa-dashboard"></i> @lang('Dashboard')
                         </a>
                     </li>
-                    <li class="{{ Route::is('log-viewer::logs.list') ? 'active' : '' }}">
+                    <li class="{{ Route::is('log-viewer::logs.*') ? 'active' : '' }}">
                         <a href="{{ route('log-viewer::logs.list') }}">
                             <i class="fa fa-archive"></i> @lang('Logs')
                         </a>

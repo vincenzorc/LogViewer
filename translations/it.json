@@ -37,5 +37,9 @@
     "Time": "Ora",
     "Toggle navigation": "Attiva/disattiva navigazione",
     "Type here to search": "Digita qui per cercare",
-    "Updated at": "Aggiornato il"
+    "Updated at": "Aggiornato il",
+    "Unable to delete the log file.": "Impossibile eliminare il file di log.",
+    "No log entries match your search.": "Nessuna voce di log corrisponde alla tua ricerca.",
+    "Search": "Cerca",
+    "View log": "Visualizza log"
 }

@@ -37,5 +37,9 @@
     "Time": "Idő",
     "Toggle navigation": "Navigáció váltása",
     "Type here to search": "Írjon ide a kereséshez",
-    "Updated at": "Frissítve"
+    "Updated at": "Frissítve",
+    "Unable to delete the log file.": "Nem sikerült törölni a naplófájlt.",
+    "No log entries match your search.": "Egyetlen naplóbejegyzés sem felel meg a keresésnek.",
+    "Search": "Keresés",
+    "View log": "Napló megtekintése"
 }

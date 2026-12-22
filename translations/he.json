@@ -37,5 +37,9 @@
     "Time": "זמן",
     "Toggle navigation": "החלף ניווט",
     "Type here to search": "הקלד כאן לחיפוש",
-    "Updated at": "עודכן ב-"
+    "Updated at": "עודכן ב-",
+    "Unable to delete the log file.": "לא ניתן היה למחוק את קובץ היומן.",
+    "No log entries match your search.": "אין רשומות יומן התואמות לחיפוש שלך.",
+    "Search": "חיפוש",
+    "View log": "הצג יומן"
 }

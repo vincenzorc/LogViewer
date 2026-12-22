@@ -1,5 +1,7 @@
 @extends('log-viewer::bootstrap-3._master')
 
+@section('title', 'LogViewer - '.__('Dashboard'))
+
 @section('content')
     <h1 class="page-header">@lang('Dashboard')</h1>
 

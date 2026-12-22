@@ -37,5 +37,9 @@
     "Time": "الوقت",
     "Toggle navigation": "تبديل التنقل",
     "Type here to search": "اكتب هنا للبحث",
-    "Updated at": "تاريخ التحديث"
+    "Updated at": "تاريخ التحديث",
+    "Unable to delete the log file.": "تعذر حذف ملف السجل.",
+    "No log entries match your search.": "لا توجد سجلات تطابق بحثك.",
+    "Search": "بحث",
+    "View log": "عرض السجل"
 }

@@ -37,5 +37,9 @@
     "Time": "Saat",
     "Toggle navigation": "Gezinmeyi değiştir",
     "Type here to search": "Aramak için buraya yazın",
-    "Updated at": "Güncellenme"
+    "Updated at": "Güncellenme",
+    "Unable to delete the log file.": "Günlük dosyası silinemedi.",
+    "No log entries match your search.": "Aramanızla eşleşen günlük kaydı yok.",
+    "Search": "Ara",
+    "View log": "Günlüğü görüntüle"
 }

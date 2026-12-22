@@ -37,5 +37,9 @@
     "Time": "সময়",
     "Toggle navigation": "নেভিগেশন টগল করুন",
     "Type here to search": "অনুসন্ধান করতে এখানে লিখুন",
-    "Updated at": "আপডেট করা হয়েছে"
+    "Updated at": "আপডেট করা হয়েছে",
+    "Unable to delete the log file.": "লগ ফাইলটি মুছে ফেলা যায়নি।",
+    "No log entries match your search.": "আপনার অনুসন্ধানের সাথে মিলে যাওয়া কোনো লগ এন্ট্রি নেই।",
+    "Search": "অনুসন্ধান",
+    "View log": "লগ দেখুন"
 }

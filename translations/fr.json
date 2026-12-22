@@ -37,5 +37,9 @@
     "Time": "Heure",
     "Toggle navigation": "Basculer la navigation",
     "Type here to search": "Saisissez ici pour rechercher",
-    "Updated at": "Mis à jour le"
+    "Updated at": "Mis à jour le",
+    "Unable to delete the log file.": "Impossible de supprimer le fichier journal.",
+    "No log entries match your search.": "Aucune entrée de journal ne correspond à votre recherche.",
+    "Search": "Rechercher",
+    "View log": "Afficher le journal"
 }

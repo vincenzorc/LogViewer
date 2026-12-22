@@ -37,5 +37,9 @@
     "Time": "Vaqt",
     "Toggle navigation": "Navigatsiyani almashtirish",
     "Type here to search": "Qidirish uchun shu yerga yozing",
-    "Updated at": "Yangilangan"
+    "Updated at": "Yangilangan",
+    "Unable to delete the log file.": "Jurnal faylini o'chirib bo'lmadi.",
+    "No log entries match your search.": "Qidiruvingizga mos jurnal yozuvi topilmadi.",
+    "Search": "Qidirish",
+    "View log": "Jurnalni ko'rish"
 }

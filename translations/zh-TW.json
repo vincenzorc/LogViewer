@@ -37,5 +37,9 @@
     "Time": "時間",
     "Toggle navigation": "切換導覽",
     "Type here to search": "在此輸入以搜尋",
-    "Updated at": "更新時間"
+    "Updated at": "更新時間",
+    "Unable to delete the log file.": "無法刪除日誌檔案。",
+    "No log entries match your search.": "沒有符合搜尋條件的日誌項目。",
+    "Search": "搜尋",
+    "View log": "檢視日誌"
 }

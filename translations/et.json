@@ -37,5 +37,9 @@
     "Time": "Aeg",
     "Toggle navigation": "Vaheta navigatsiooni",
     "Type here to search": "Kirjuta siia otsimiseks",
-    "Updated at": "Uuendatud"
+    "Updated at": "Uuendatud",
+    "Unable to delete the log file.": "Logifaili ei saanud kustutada.",
+    "No log entries match your search.": "Otsingule ei vasta ükski logikirje.",
+    "Search": "Otsi",
+    "View log": "Vaata logi"
 }

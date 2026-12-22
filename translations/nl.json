@@ -37,5 +37,9 @@
     "Time": "Tijd",
     "Toggle navigation": "Navigatie wisselen",
     "Type here to search": "Typ hier om te zoeken",
-    "Updated at": "Bijgewerkt op"
+    "Updated at": "Bijgewerkt op",
+    "Unable to delete the log file.": "Kan het logbestand niet verwijderen.",
+    "No log entries match your search.": "Geen logboekitems komen overeen met uw zoekopdracht.",
+    "Search": "Zoeken",
+    "View log": "Logboek bekijken"
 }

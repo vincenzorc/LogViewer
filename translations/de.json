@@ -37,5 +37,9 @@
     "Time": "Zeit",
     "Toggle navigation": "Navigation umschalten",
     "Type here to search": "Hier eingeben, um zu suchen",
-    "Updated at": "Aktualisiert am"
+    "Updated at": "Aktualisiert am",
+    "Unable to delete the log file.": "Die Protokolldatei konnte nicht gelöscht werden.",
+    "No log entries match your search.": "Keine Protokolleinträge entsprechen Ihrer Suche.",
+    "Search": "Suchen",
+    "View log": "Protokoll anzeigen"
 }

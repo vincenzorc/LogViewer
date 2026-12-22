@@ -37,5 +37,9 @@
     "Time": "වේලාව",
     "Toggle navigation": "සංචාලනය මාරු කරන්න",
     "Type here to search": "සෙවීමට මෙහි ටයිප් කරන්න",
-    "Updated at": "යාවත්කාලීන කළේ"
+    "Updated at": "යාවත්කාලීන කළේ",
+    "Unable to delete the log file.": "ලොග් ගොනුව මැකීමට නොහැකි විය.",
+    "No log entries match your search.": "ඔබේ සෙවුමට ගැලපෙන ලොග් සටහන් නොමැත.",
+    "Search": "සොයන්න",
+    "View log": "ලොගය බලන්න"
 }

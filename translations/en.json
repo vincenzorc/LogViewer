@@ -37,5 +37,9 @@
     "Time": "Time",
     "Toggle navigation": "Toggle navigation",
     "Type here to search": "Type here to search",
-    "Updated at": "Updated at"
+    "Updated at": "Updated at",
+    "Unable to delete the log file.": "Unable to delete the log file.",
+    "No log entries match your search.": "No log entries match your search.",
+    "Search": "Search",
+    "View log": "View log"
 }

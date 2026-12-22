@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="LogViewer">
     <meta name="author" content="ARCANEDEV">
-    <title>LogViewer - Created by ARCANEDEV</title>
+    <title>@yield('title', 'LogViewer')</title>
     {{-- Styles --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css">
@@ -231,7 +231,7 @@
                         <i class="fa fa-dashboard"></i> @lang('Dashboard')
                     </a>
                 </li>
-                <li class="nav-item {{ Route::is('log-viewer::logs.list') ? 'active' : '' }}">
+                <li class="nav-item {{ Route::is('log-viewer::logs.*') ? 'active' : '' }}">
                     <a href="{{ route('log-viewer::logs.list') }}" class="nav-link">
                         <i class="fa fa-archive"></i> @lang('Logs')
                     </a>

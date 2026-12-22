@@ -8,6 +8,8 @@
 
 @extends('log-viewer::bootstrap-4._master')
 
+@section('title', 'LogViewer - '.__('Log').' ['.$log->date.']'.($level !== 'all' && isset($levels[$level]) ? ' - '.$levels[$level] : ''))
+
 @section('content')
     <div class="page-header mb-4">
         <h1>@lang('Log') [{{ $log->date }}]</h1>
@@ -55,23 +57,23 @@
                     <table class="table table-condensed mb-0">
                         <tbody>
                             <tr>
-                                <td>@lang('File path') :</td>
+                                <th scope="row">@lang('File path') :</th>
                                 <td colspan="7">{{ $log->getPath() }}</td>
                             </tr>
                             <tr>
-                                <td>@lang('Log entries') :</td>
+                                <th scope="row">@lang('Log entries') :</th>
                                 <td>
                                     <span class="badge badge-primary">{{ $entries->total() }}</span>
                                 </td>
-                                <td>@lang('Size') :</td>
+                                <th scope="row">@lang('Size') :</th>
                                 <td>
                                     <span class="badge badge-primary">{{ $log->size() }}</span>
                                 </td>
-                                <td>@lang('Created at') :</td>
+                                <th scope="row">@lang('Created at') :</th>
                                 <td>
                                     <span class="badge badge-primary">{{ $log->createdAt() }}</span>
                                 </td>
-                                <td>@lang('Updated at') :</td>
+                                <th scope="row">@lang('Updated at') :</th>
                                 <td>
                                     <span class="badge badge-primary">{{ $log->updatedAt() }}</span>
                                 </td>
@@ -86,12 +88,12 @@
                             <div class="input-group">
                                 <input id="query" name="query" class="form-control" value="{{ $query }}" placeholder="@lang('Type here to search')">
                                 <div class="input-group-append">
-                                    @unless (is_null($query))
-                                        <a href="{{ route('log-viewer::logs.show', [$log->date]) }}" class="btn btn-secondary">
+                                    @if (filled($query))
+                                        <a href="{{ $level === 'all' ? route('log-viewer::logs.show', [$log->date]) : route('log-viewer::logs.filter', [$log->date, $level]) }}" class="btn btn-secondary">
                                             (@lang(':count results', ['count' => $entries->total()])) <i class="fa fa-fw fa-times"></i>
                                         </a>
-                                    @endunless
-                                    <button id="search-btn" class="btn btn-primary">
+                                    @endif
+                                    <button id="search-btn" type="submit" class="btn btn-primary" aria-label="@lang('Search')" title="@lang('Search')">
                                         <span class="fa fa-fw fa-search"></span>
                                     </button>
                                 </div>
@@ -115,11 +117,11 @@
                     <table id="entries" class="table mb-0">
                         <thead>
                             <tr>
-                                <th>@lang('ENV')</th>
-                                <th style="width: 120px;">@lang('Level')</th>
-                                <th style="width: 65px;">@lang('Time')</th>
-                                <th>@lang('Header')</th>
-                                <th class="text-right">@lang('Actions')</th>
+                                <th scope="col">@lang('ENV')</th>
+                                <th scope="col" style="width: 120px;">@lang('Level')</th>
+                                <th scope="col" style="width: 65px;">@lang('Time')</th>
+                                <th scope="col">@lang('Header')</th>
+                                <th scope="col" class="text-right">@lang('Actions')</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -161,13 +163,13 @@
                                     <tr>
                                         <td colspan="5" class="stack py-0">
                                             @if ($entry->hasStack())
-                                            <div class="stack-content collapse" id="log-stack-{{ $key }}">
+                                            <div class="stack-content log-stack collapse" id="log-stack-{{ $key }}">
                                                 {!! $entry->stack() !!}
                                             </div>
                                             @endif
 
                                             @if ($entry->hasContext())
-                                            <div class="stack-content collapse" id="log-context-{{ $key }}">
+                                            <div class="stack-content log-context collapse" id="log-context-{{ $key }}">
                                                 <pre>{{ $entry->context() }}</pre>
                                             </div>
                                             @endif
@@ -177,7 +179,13 @@
                             @empty
                                 <tr>
                                     <td colspan="5" class="text-center">
-                                        <span class="badge badge-secondary">@lang('The list of logs is empty!')</span>
+                                        <span class="badge badge-secondary">
+                                            @if (filled($query))
+                                                @lang('No log entries match your search.')
+                                            @else
+                                                @lang('The list of logs is empty!')
+                                            @endif
+                                        </span>
                                     </td>
                                 </tr>
                             @endforelse
@@ -193,7 +201,7 @@
 
 @section('modals')
     {{-- DELETE MODAL --}}
-    <div id="delete-log-modal" class="modal fade" tabindex="-1" role="dialog">
+    <div id="delete-log-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="delete-log-modal-label">
         <div class="modal-dialog" role="document">
             <form id="delete-log-form" action="{{ route('log-viewer::logs.delete') }}" method="POST">
                 <input type="hidden" name="_method" value="DELETE">
@@ -201,12 +209,13 @@
                 <input type="hidden" name="date" value="{{ $log->date }}">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">@lang('Delete log file')</h5>
+                        <h5 class="modal-title" id="delete-log-modal-label">@lang('Delete log file')</h5>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
                     <div class="modal-body">
+                        <div class="alert alert-danger delete-log-error" role="alert" style="display: none;"></div>
                         <p>@lang('Are you sure you want to delete this log file: :date ?', ['date' => $log->date])</p>
                     </div>
                     <div class="modal-footer">
@@ -224,11 +233,29 @@
         $(function () {
             var deleteLogModal = $('div#delete-log-modal'),
                 deleteLogForm  = $('form#delete-log-form'),
-                submitBtn      = deleteLogForm.find('button[type=submit]');
+                submitBtn      = deleteLogForm.find('button[type=submit]'),
+                submitBtnText  = submitBtn.text(),
+                errorBox       = deleteLogModal.find('.delete-log-error'),
+                errorMessage   = @json(__('Unable to delete the log file.'));
+
+            function resetSubmitBtn() {
+                submitBtn.prop('disabled', false).text(submitBtnText);
+            }
+
+            function clearError() {
+                errorBox.text('').hide();
+            }
+
+            function showError() {
+                errorBox.text(errorMessage).show();
+            }
+
+            deleteLogModal.on('show.bs.modal', clearError);
 
             deleteLogForm.on('submit', function(event) {
                 event.preventDefault();
-                submitBtn.button('loading');
+                clearError();
+                submitBtn.prop('disabled', true).text(submitBtn.data('loading-text') || submitBtnText);
 
                 $.ajax({
                     url:      $(this).attr('action'),
@@ -236,23 +263,29 @@
                     dataType: 'json',
                     data:     $(this).serialize(),
                     success: function(data) {
-                        submitBtn.button('reset');
                         if (data.result === 'success') {
                             deleteLogModal.modal('hide');
                             location.replace("{{ route('log-viewer::logs.list') }}");
                         }
                         else {
-                            alert('OOPS ! This is a lack of coffee exception !')
+                            resetSubmitBtn();
+                            showError();
+                            console.error(data);
                         }
                     },
                     error: function(xhr, textStatus, errorThrown) {
-                        alert('AJAX ERROR ! Check the console !');
-                        console.error(errorThrown);
-                        submitBtn.button('reset');
+                        resetSubmitBtn();
+                        showError();
+                        console.error(xhr.responseJSON || errorThrown);
                     }
                 });
 
                 return false;
+            });
+
+            deleteLogModal.on('hidden.bs.modal', function() {
+                resetSubmitBtn();
+                clearError();
             });
 
             @unless (empty(log_styler()->toHighlight()))
@@ -260,7 +293,7 @@
                     $htmlHighlight = implode('|', log_styler()->toHighlight());
                 @endphp
 
-                $('.stack-content').each(function() {
+                $('.stack-content.log-stack').each(function() {
                     var $this = $(this);
                     var html = $this.html().trim()
                         .replace(/({!! $htmlHighlight !!})/gm, '<strong>$1</strong>');

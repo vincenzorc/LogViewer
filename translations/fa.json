@@ -37,5 +37,9 @@
     "Time": "زمان",
     "Toggle navigation": "تغییر ناوبری",
     "Type here to search": "برای جستجو اینجا تایپ کنید",
-    "Updated at": "به‌روزرسانی شده در"
+    "Updated at": "به‌روزرسانی شده در",
+    "Unable to delete the log file.": "حذف فایل گزارش ممکن نشد.",
+    "No log entries match your search.": "هیچ ورودی گزارشی با جستجوی شما مطابقت ندارد.",
+    "Search": "جستجو",
+    "View log": "مشاهده گزارش"
 }

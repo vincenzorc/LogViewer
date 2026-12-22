@@ -37,5 +37,9 @@
     "Time": "时间",
     "Toggle navigation": "切换导航",
     "Type here to search": "在此输入以搜索",
-    "Updated at": "更新时间"
+    "Updated at": "更新时间",
+    "Unable to delete the log file.": "无法删除日志文件。",
+    "No log entries match your search.": "没有与您的搜索匹配的日志条目。",
+    "Search": "搜索",
+    "View log": "查看日志"
 }

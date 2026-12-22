@@ -37,5 +37,9 @@
     "Time": "เวลา",
     "Toggle navigation": "สลับการนำทาง",
     "Type here to search": "พิมพ์ที่นี่เพื่อค้นหา",
-    "Updated at": "อัปเดตเมื่อ"
+    "Updated at": "อัปเดตเมื่อ",
+    "Unable to delete the log file.": "ไม่สามารถลบไฟล์บันทึกได้",
+    "No log entries match your search.": "ไม่มีรายการบันทึกที่ตรงกับการค้นหาของคุณ",
+    "Search": "ค้นหา",
+    "View log": "ดูบันทึก"
 }

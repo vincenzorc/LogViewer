@@ -37,5 +37,9 @@
     "Time": "Время",
     "Toggle navigation": "Переключить навигацию",
     "Type here to search": "Введите здесь для поиска",
-    "Updated at": "Обновлён"
+    "Updated at": "Обновлён",
+    "Unable to delete the log file.": "Не удалось удалить файл журнала.",
+    "No log entries match your search.": "Ни одна запись журнала не соответствует вашему запросу.",
+    "Search": "Поиск",
+    "View log": "Просмотреть журнал"
 }

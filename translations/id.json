@@ -37,5 +37,9 @@
     "Time": "Waktu",
     "Toggle navigation": "Alihkan navigasi",
     "Type here to search": "Ketik di sini untuk mencari",
-    "Updated at": "Diperbarui pada"
+    "Updated at": "Diperbarui pada",
+    "Unable to delete the log file.": "Tidak dapat menghapus file log.",
+    "No log entries match your search.": "Tidak ada entri log yang cocok dengan pencarian Anda.",
+    "Search": "Cari",
+    "View log": "Lihat log"
 }

@@ -37,5 +37,9 @@
     "Time": "Czas",
     "Toggle navigation": "Przełącz nawigację",
     "Type here to search": "Wpisz tutaj, aby wyszukać",
-    "Updated at": "Zaktualizowano"
+    "Updated at": "Zaktualizowano",
+    "Unable to delete the log file.": "Nie można usunąć pliku dziennika.",
+    "No log entries match your search.": "Żadne wpisy dziennika nie pasują do wyszukiwania.",
+    "Search": "Szukaj",
+    "View log": "Wyświetl dziennik"
 }
