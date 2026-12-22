@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Arcanedev\LogViewer\Tests\Utilities;
 
 use Arcanedev\LogViewer\Tests\TestCase;
+use Arcanedev\LogViewer\Utilities\Filesystem;
 use Arcanedev\LogViewer\Utilities\LogChecker;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -23,6 +24,8 @@ class LogCheckerTest extends TestCase
     /** @var  \Arcanedev\LogViewer\Utilities\LogChecker */
     private $checker;
 
+    private ?string $temporaryDirectory = null;
+
     /* -----------------------------------------------------------------
      |  Main Methods
      | -----------------------------------------------------------------
@@ -37,6 +40,11 @@ class LogCheckerTest extends TestCase
 
     protected function tearDown(): void
     {
+        if ($this->temporaryDirectory !== null) {
+            $this->app['files']->deleteDirectory($this->temporaryDirectory);
+            $this->temporaryDirectory = null;
+        }
+
         unset($this->checker);
 
         parent::tearDown();
@@ -150,5 +158,62 @@ class LogCheckerTest extends TestCase
 
         static::assertArrayNotHasKey('laravel.log', $messages['files']);
         static::assertCount(2, $messages['files']);
+    }
+
+    #[Test]
+    public function it_fails_when_the_handler_is_not_supported_even_with_valid_log_files(): void
+    {
+        $filesystem = $this->makeTemporaryLogDirectory("[2015-01-01 10:00:00] testing.INFO: ok.\n");
+
+        $this->app['config']->set('logging.default', 'syslog');
+
+        $checker = new LogChecker($this->app['config'], $filesystem);
+
+        static::assertSame('failed', $checker->requirements()['status']);
+        static::assertFalse($checker->passes());
+        static::assertTrue($checker->fails());
+    }
+
+    #[Test]
+    public function it_refreshes_the_status_when_the_files_or_handler_change(): void
+    {
+        $filesystem = $this->makeTemporaryLogDirectory("[2015-01-01 10:00:00] testing.INFO: ok.\n");
+
+        $this->app['config']->set('logging.default', 'daily');
+
+        $checker = new LogChecker($this->app['config'], $filesystem);
+
+        static::assertTrue($checker->passes());
+
+        file_put_contents($this->temporaryDirectory.DIRECTORY_SEPARATOR.'bad.log', "not a log entry\n");
+
+        static::assertFalse($checker->passes());
+
+        unlink($this->temporaryDirectory.DIRECTORY_SEPARATOR.'bad.log');
+
+        static::assertTrue($checker->passes());
+
+        $this->app['config']->set('logging.default', 'syslog');
+
+        static::assertFalse($checker->passes());
+
+        $this->app['config']->set('logging.default', 'daily');
+
+        static::assertTrue($checker->passes());
+    }
+
+    /* -----------------------------------------------------------------
+     |  Other Methods
+     | -----------------------------------------------------------------
+     */
+
+    private function makeTemporaryLogDirectory(string $contents): Filesystem
+    {
+        $this->temporaryDirectory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'log-viewer-checker-'.bin2hex(random_bytes(8));
+
+        $this->app['files']->makeDirectory($this->temporaryDirectory);
+        file_put_contents($this->temporaryDirectory.DIRECTORY_SEPARATOR.'laravel-2015-01-01.log', $contents);
+
+        return new Filesystem($this->app['files'], $this->temporaryDirectory);
     }
 }

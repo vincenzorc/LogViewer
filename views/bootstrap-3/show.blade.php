@@ -111,7 +111,7 @@
             <div class="panel panel-default">
                 @if ($entries->hasPages())
                     <div class="panel-heading">
-                        {{ $entries->appends(compact('query'))->render() }}
+                        {{ $entries->appends(compact('query'))->links('pagination::bootstrap-3') }}
 
                         <span class="label label-info pull-right">
                             {{ __('Page :current of :last', ['current' => $entries->currentPage(), 'last' => $entries->lastPage()]) }}
@@ -193,7 +193,7 @@
 
                 @if ($entries->hasPages())
                     <div class="panel-footer">
-                        {!! $entries->appends(compact('query'))->render() !!}
+                        {!! $entries->appends(compact('query'))->links('pagination::bootstrap-3') !!}
 
                         <span class="label label-info pull-right">
                             @lang('Page :current of :last', ['current' => $entries->currentPage(), 'last' => $entries->lastPage()])

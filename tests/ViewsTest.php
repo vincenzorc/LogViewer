@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Arcanedev\LogViewer\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class ViewsTest extends TestCase
@@ -71,5 +72,45 @@ class ViewsTest extends TestCase
         finally {
             $this->app['files']->deleteDirectory($directory);
         }
+    }
+
+    #[Test]
+    #[DataProvider('provideBootstrapThemesWithPaginationMarkup')]
+    public function it_renders_pagination_with_the_theme_bootstrap_markup(string $theme, string $markup): void
+    {
+        $this->app['config']->set('log-viewer.theme', $theme);
+        $this->app['config']->set('log-viewer.per-page', 1);
+
+        $logs = $this->get(route('log-viewer::logs.list'))
+            ->assertSuccessful()
+            ->getContent();
+
+        static::assertStringContainsString($markup, $logs);
+        static::assertStringNotContainsString('dark:bg-gray-800', $logs);
+
+        $show = $this->get(route('log-viewer::logs.show', ['2015-01-01']))
+            ->assertSuccessful()
+            ->getContent();
+
+        static::assertStringContainsString($markup, $show);
+        static::assertStringNotContainsString('dark:bg-gray-800', $show);
+    }
+
+    public static function provideBootstrapThemesWithPaginationMarkup(): array
+    {
+        return [
+            'bootstrap-3' => [
+                'bootstrap-3',
+                '<li class="active" aria-current="page"><span>1</span></li>',
+            ],
+            'bootstrap-4' => [
+                'bootstrap-4',
+                '<li class="page-item active" aria-current="page"><span class="page-link">1</span></li>',
+            ],
+            'bootstrap-5' => [
+                'bootstrap-5',
+                'class="d-flex justify-items-center justify-content-between"',
+            ],
+        ];
     }
 }

@@ -5,7 +5,7 @@
 @section('content')
     <h1 class="page-header">@lang('Logs')</h1>
 
-    {{ $rows->render() }}
+    {{ $rows->links('pagination::bootstrap-3') }}
 
     <div class="table-responsive">
         <table class="table table-condensed table-hover table-stats">
@@ -66,7 +66,7 @@
         </table>
     </div>
 
-    {{ $rows->render() }}
+    {{ $rows->links('pagination::bootstrap-3') }}
 @endsection
 
 @section('modals')

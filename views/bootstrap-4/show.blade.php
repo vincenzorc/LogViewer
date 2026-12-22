@@ -186,7 +186,7 @@
                 </div>
             </div>
 
-            {!! $entries->appends(compact('query'))->render() !!}
+            {!! $entries->appends(compact('query'))->links('pagination::bootstrap-4') !!}
         </div>
     </div>
 @endsection

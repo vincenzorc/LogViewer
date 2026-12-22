@@ -262,6 +262,7 @@ class LogChecker implements LogCheckerContract
     private function refresh()
     {
         $this->setHandler($this->config->get('logging.default', 'stack'));
+        $this->status = true;
 
         $this->messages = [
             'handler' => '',
@@ -281,6 +282,8 @@ class LogChecker implements LogCheckerContract
     private function checkHandler()
     {
         if ($this->isSupportedHandler()) return;
+
+        $this->status = false;
 
         $modes = $this->singleFilename() === null ? '`daily`' : '`daily` or `single`';
 

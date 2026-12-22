@@ -66,7 +66,7 @@
         </table>
     </div>
 
-    {{ $rows->render() }}
+    {{ $rows->links('pagination::bootstrap-4') }}
 @endsection
 
 @section('modals')

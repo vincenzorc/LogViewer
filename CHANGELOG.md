@@ -4,6 +4,15 @@ All notable changes to `vincenzorc/log-viewer` are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/). Versions before `1.0.0` belong to the
 original [`arcanedev/log-viewer`](https://github.com/ARCANEDEV/LogViewer/releases) package.
 
+## [Unreleased]
+
+### Fixed
+
+- `LogChecker::passes()` now fails when the configured log handler is not supported and recomputes its status on
+  every check instead of keeping a stale result.
+- Pagination in the Bootstrap 3, 4 and 5 themes now uses each theme's Bootstrap pagination view instead of Laravel's
+  default Tailwind view.
+
 ## [1.3.0] - 2026-12-17
 
 ### Added
