@@ -98,6 +98,9 @@ class TranslationsTest extends TestCase
             $keys = array_merge($keys, $matches[1]);
         }
 
+        // Framework-owned pagination labels are translated by Laravel, not by the package.
+        $keys = array_filter($keys, fn (string $key) => ! str_starts_with($key, 'pagination.'));
+
         $keys = array_values(array_unique($keys));
         sort($keys);
 

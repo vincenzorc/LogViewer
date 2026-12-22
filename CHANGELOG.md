@@ -4,6 +4,13 @@ All notable changes to `vincenzorc/log-viewer` are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/). Versions before `1.0.0` belong to the
 original [`arcanedev/log-viewer`](https://github.com/ARCANEDEV/LogViewer/releases) package.
 
+## [Unreleased]
+
+### Fixed
+
+- Bundle the Bootstrap 3 pagination view with the package so the Bootstrap 3 theme works on Laravel 12, which does
+  not ship the `pagination::bootstrap-3` view.
+
 ## [1.3.1] - 2026-12-22
 
 ### Fixed
