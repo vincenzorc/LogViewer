@@ -23,9 +23,15 @@ Artisan commands.
 - Dates passed to `Filesystem::path()/read()/delete()` must not contain `/`, `\` or null bytes (since `1.0.1`).
 - Single log file (since `1.1.0`): config `single.enabled|filename` (default `true`, `laravel.log`).
   `Utilities\Filesystem` indexes it by day (byte ranges, cached per path/size/mtime for the instance) and merges those
-  dates into `dates()`/`read()`; a date with a daily file reads the daily file only. `path()`, `delete()`, `clear()`
-  and `logs()` stay daily-only. The controller passes `$dailyDates` so views hide download/delete for single-only dates.
-  `LogChecker` accepts `daily`, `single` (when enabled) or a `stack` channel that contains one of them.
+  dates into `dates()`/`read()`; a date with a daily file reads the daily file only. Reading a single date indexes only
+  that date's ranges on demand, and the full day index is built lazily when listing dates. `path()`, `delete()`,
+  `clear()` and `logs()` stay daily-only. The controller passes `$dailyDates` so views hide download/delete for
+  single-only dates. `LogChecker` accepts `daily`, `single` (when enabled) or a `stack` channel that contains one of
+  them. `log-viewer:check` exits with a failure status when the checker fails.
+- Log entry datetimes are validated strictly (calendar date and clock bounds): invalid header timestamps are not
+  normalized, are ignored as entry headers by `LogParser`, and are rejected by `LogEntry` with
+  `InvalidArgumentException`. JSON contexts are extracted with a string- and escape-aware scanner, and
+  `LogEntry::context()` defaults to `JSON_UNESCAPED_UNICODE`.
 - `src/Contracts` are unchanged in `1.x` minor releases; new behavior lives in concrete classes and config.
 
 ## Architecture

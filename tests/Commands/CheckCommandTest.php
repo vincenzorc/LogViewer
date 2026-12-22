@@ -22,6 +22,8 @@ class CheckCommandTest extends TestCase
     #[Test]
     public function it_can_check(): void
     {
+        $this->useValidLogs();
+
         $this->artisan('log-viewer:check')
              ->assertExitCode(0);
     }
@@ -29,8 +31,24 @@ class CheckCommandTest extends TestCase
     #[Test]
     public function it_displays_a_valid_utf8_copyright_notice(): void
     {
+        $this->useValidLogs();
+
         $this->artisan('log-viewer:check')
              ->expectsOutputToContain('Created by ARCANEDEV©')
              ->assertExitCode(0);
+    }
+
+    #[Test]
+    public function it_fails_when_the_checker_fails(): void
+    {
+        $this->app['config']->set('log-viewer.storage-path', static::fixturePath('logs'));
+
+        $this->artisan('log-viewer:check')
+             ->assertExitCode(1);
+    }
+
+    private function useValidLogs(): void
+    {
+        $this->app['config']->set('log-viewer.storage-path', static::fixturePath('custom-path-logs'));
     }
 }

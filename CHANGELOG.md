@@ -4,6 +4,30 @@ All notable changes to `vincenzorc/log-viewer` are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/). Versions before `1.0.0` belong to the
 original [`arcanedev/log-viewer`](https://github.com/ARCANEDEV/LogViewer/releases) package.
 
+## [Unreleased]
+
+### Changed
+
+- `LogEntryCollection` parses raw log content once per loaded log, so pagination, counts, statistics, level filters
+  and the navigation tree reuse the parsed entries instead of re-parsing the raw log on every operation.
+- Loading a log for a single date resolves only that date's path and byte ranges instead of building the full single
+  log index through `Filesystem::dates(true)`. The full index is still built lazily when listing dates.
+- `LogChecker` validates log filenames with the anchored `Filesystem` log pattern and uses the configured
+  `single.filename` instead of hardcoding `laravel.log`.
+
+### Fixed
+
+- The search results counter in the Bootstrap 3, 4 and 5 themes now shows the total number of results across all
+  pages instead of the number on the current page.
+- `log-viewer:check` now returns a failure exit code when `LogChecker` reports a problem.
+- `LogEntry` extracts JSON contexts with a string- and escape-aware brace scanner, so braces and escaped quotes inside
+  string values no longer break context extraction; invalid JSON stays in the header.
+- `LogEntry::context()` defaults to `JSON_UNESCAPED_UNICODE`, so accented context text such as `niño` is displayed and
+  searchable instead of matching only its escaped form (`ni\u00f1o`).
+- Log entry datetimes are validated strictly instead of being normalized by Carbon: `LogParser` ignores headers with
+  invalid dates or times (such as `2024-02-30`), and `LogEntry` rejects invalid datetimes with
+  `InvalidArgumentException`.
+
 ## [1.3.2] - 2026-12-22
 
 ### Fixed

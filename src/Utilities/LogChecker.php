@@ -233,8 +233,16 @@ class LogChecker implements LogCheckerContract
     private function singleFilename(): ?string
     {
         return $this->config->get('log-viewer.single.enabled', true)
-            ? $this->config->get('log-viewer.single.filename', 'laravel.log')
+            ? $this->configuredSingleFilename()
             : null;
+    }
+
+    /**
+     * Get the configured single log file name, even when single log support is disabled.
+     */
+    private function configuredSingleFilename(): string
+    {
+        return $this->config->get('log-viewer.single.filename', 'laravel.log');
     }
 
     /**
@@ -336,7 +344,7 @@ class LogChecker implements LogCheckerContract
      */
     private function isSingleLogFile($file)
     {
-        return $file === 'laravel.log';
+        return $file === $this->configuredSingleFilename();
     }
 
     /**
@@ -349,6 +357,6 @@ class LogChecker implements LogCheckerContract
      */
     private function isInvalidLogPattern($file, $pattern)
     {
-        return ((bool) preg_match("/{$pattern}/", $file, $matches)) === false;
+        return ! Filesystem::matchesLogPattern($file, $pattern);
     }
 }

@@ -133,7 +133,7 @@ class LogViewerController extends Controller
         $log     = $this->getLogOrFail($date);
         $query   = $this->resolveQuery($request);
         $levels  = $this->logViewer->levelsNames();
-        $entries = $this->logViewer->entries($date, $level)->paginate($this->perPage);
+        $entries = $log->entries($level)->paginate($this->perPage);
 
         $dailyDates = $this->dailyDates();
 

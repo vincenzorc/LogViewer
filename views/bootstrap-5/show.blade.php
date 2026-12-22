@@ -87,7 +87,7 @@
                                 <input type="search" id="query" name="query" class="form-control" value="{{ $query }}" placeholder="@lang('Type here to search')">
                                 @unless (is_null($query))
                                     <a href="{{ route('log-viewer::logs.show', [$log->date]) }}" class="btn btn-light">
-                                        (@lang(':count results', ['count' => $entries->count()])) <i class="fa fa-fw fa-times"></i>
+                                        (@lang(':count results', ['count' => $entries->total()])) <i class="fa fa-fw fa-times"></i>
                                     </a>
                                 @endunless
                                 <button id="search-btn" class="btn btn-primary">

@@ -238,6 +238,31 @@ class FactoryTest extends TestCase
     }
 
     #[Test]
+    public function it_gets_daily_and_single_logs_without_indexing_all_single_log_dates(): void
+    {
+        $filesystem = new class($this->app['files'], static::fixturePath('single-logs')) extends \Arcanedev\LogViewer\Utilities\Filesystem {
+            public function dates($withPaths = false)
+            {
+                throw new \RuntimeException('dates() should not be called for a single date.');
+            }
+        };
+
+        $filesystem->setSingleFilename('laravel.log');
+        $factory = new Factory(
+            $filesystem,
+            $this->app->make(\Arcanedev\LogViewer\Contracts\Utilities\LogLevels::class)
+        );
+
+        $daily = $factory->log('2015-01-02');
+        static::assertSame(realpath(static::fixturePath('single-logs/laravel-2015-01-02.log')), $daily->getPath());
+        static::assertStringContainsString('Daily error on day two.', $daily->entries()->first()->header);
+
+        $single = $factory->log('2015-01-03');
+        static::assertSame(realpath(static::fixturePath('single-logs/laravel.log')), $single->getPath());
+        static::assertStringContainsString('Single debug on day three.', $single->entries()->first()->header);
+    }
+
+    #[Test]
     public function it_can_set_and_get_pattern(): void
     {
         $prefix    = 'laravel-';

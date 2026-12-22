@@ -129,6 +129,21 @@ class LogEntryCollectionTest extends TestCase
         }
     }
 
+    #[Test]
+    public function it_parses_raw_entries_only_once_across_collection_operations(): void
+    {
+        CountingLogEntryCollection::$parseCalls = 0;
+        $this->app->instance('request', Request::create('/logs/2015-01-01', 'GET'));
+        $entries = CountingLogEntryCollection::load($this->getLogContent('2015-01-01'));
+
+        static::assertSame(8, $entries->paginate(3)->total());
+        static::assertSame(8, $entries->count());
+        static::assertSame(8, $entries->stats()['all']);
+        static::assertSame(1, $entries->filterByLevel('error')->count());
+        static::assertSame(8, $entries->tree()['all']['count']);
+        static::assertSame(1, CountingLogEntryCollection::$parseCalls);
+    }
+
     /* -----------------------------------------------------------------
      |  Other Methods
      | -----------------------------------------------------------------
@@ -146,5 +161,17 @@ class LogEntryCollectionTest extends TestCase
         return (new LogEntryCollection)->load(
             $this->getLogContent($date)
         );
+    }
+}
+
+class CountingLogEntryCollection extends LogEntryCollection
+{
+    public static int $parseCalls = 0;
+
+    protected static function parseEntries($raw): array
+    {
+        static::$parseCalls++;
+
+        return parent::parseEntries($raw);
     }
 }

@@ -66,4 +66,23 @@ class LogParserTest extends TestCase
             $entries[0]['header']
         );
     }
+
+    #[Test]
+    public function it_ignores_headers_with_invalid_dates(): void
+    {
+        $entries = LogParser::parse(
+            "[2024-02-30 10:00:00] local.ERROR: Invalid leap day.\n"
+            ."[2024-02-29 10:00:00] local.INFO: Valid leap day.\n"
+            ."Stack line.\n"
+            ."[2024-13-01 10:00:00] local.ERROR: Invalid month.\n"
+        );
+
+        static::assertCount(1, $entries);
+        static::assertSame('info', $entries[0]['level']);
+        static::assertSame('[2024-02-29 10:00:00] local.INFO: Valid leap day.', $entries[0]['header']);
+        static::assertSame(
+            "\nStack line.\n[2024-13-01 10:00:00] local.ERROR: Invalid month.\n",
+            $entries[0]['stack']
+        );
+    }
 }

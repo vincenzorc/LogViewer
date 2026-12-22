@@ -72,6 +72,56 @@ class FilesystemSingleLogTest extends TestCase
     }
 
     #[Test]
+    public function it_reads_one_single_log_date_without_indexing_every_day(): void
+    {
+        $filesystem = $this->singleLogFilesystem();
+        $filesystem->read('2015-01-01');
+
+        $fullIndex = (new \ReflectionProperty(Filesystem::class, 'singleIndex'))->getValue($filesystem);
+        $dateRanges = (new \ReflectionProperty(Filesystem::class, 'singleDateRanges'))->getValue($filesystem);
+
+        static::assertSame([], $fullIndex);
+        static::assertSame(['2015-01-01'], array_keys($dateRanges));
+    }
+
+    #[Test]
+    public function it_finds_a_single_log_date_path_without_indexing_every_day(): void
+    {
+        $filesystem = $this->singleLogFilesystem();
+
+        static::assertSame(
+            realpath(static::fixturePath('single-logs/laravel.log')),
+            $filesystem->findLogPath('2015-01-01')
+        );
+
+        $fullIndex = (new \ReflectionProperty(Filesystem::class, 'singleIndex'))->getValue($filesystem);
+        $dateRanges = (new \ReflectionProperty(Filesystem::class, 'singleDateRanges'))->getValue($filesystem);
+
+        static::assertSame([], $fullIndex);
+        static::assertSame(['2015-01-01'], array_keys($dateRanges));
+        static::assertSame(
+            realpath(static::fixturePath('single-logs/laravel-2015-01-02.log')),
+            $filesystem->findLogPath('2015-01-02')
+        );
+        static::assertNull($filesystem->findLogPath('2015-01-04'));
+    }
+
+    #[Test]
+    public function it_builds_the_full_single_log_index_after_reading_one_day(): void
+    {
+        $filesystem = $this->singleLogFilesystem();
+
+        static::assertStringContainsString('Single error on day one.', $filesystem->read('2015-01-01'));
+        static::assertSame(['2015-01-03', '2015-01-02', '2015-01-01'], $filesystem->dates());
+
+        $fullIndex = (new \ReflectionProperty(Filesystem::class, 'singleIndex'))->getValue($filesystem);
+
+        static::assertArrayHasKey('2015-01-01', $fullIndex);
+        static::assertArrayHasKey('2015-01-02', $fullIndex);
+        static::assertArrayHasKey('2015-01-03', $fullIndex);
+    }
+
+    #[Test]
     public function it_reads_the_daily_file_when_a_date_also_has_one(): void
     {
         $raw = $this->singleLogFilesystem()->read('2015-01-02');

@@ -96,6 +96,28 @@ class ViewsTest extends TestCase
         static::assertStringNotContainsString('dark:bg-gray-800', $show);
     }
 
+    #[Test]
+    #[DataProvider('provideSearchResultCountThemes')]
+    public function it_shows_the_total_search_results_on_every_page(string $theme): void
+    {
+        $this->app['config']->set('log-viewer.theme', $theme);
+        $this->app['config']->set('log-viewer.per-page', 1);
+
+        $response = $this->get(route('log-viewer::logs.search', ['2015-01-01', 'all']).'?'.http_build_query([
+            'query' => 'log',
+            'page'  => 2,
+        ]));
+
+        $response->assertSuccessful();
+        $response->assertSee(__(':count results', ['count' => 8]));
+        $response->assertDontSee(__(':count results', ['count' => 1]));
+
+        $entries = $response->getOriginalContent()->getData()['entries'];
+
+        static::assertSame(8, $entries->total());
+        static::assertCount(1, $entries->items());
+    }
+
     public static function provideBootstrapThemesWithPaginationMarkup(): array
     {
         return [
@@ -112,5 +134,10 @@ class ViewsTest extends TestCase
                 'class="d-flex justify-items-center justify-content-between"',
             ],
         ];
+    }
+
+    public static function provideSearchResultCountThemes(): array
+    {
+        return array_map(fn (array $arguments) => [$arguments[0]], static::provideBootstrapThemesWithPaginationMarkup());
     }
 }

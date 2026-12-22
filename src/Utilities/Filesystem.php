@@ -70,9 +70,21 @@ class Filesystem implements FilesystemContract
     private array $singleIndex = [];
 
     /**
+     * The day ranges of the single log file resolved on demand.
+     *
+     * @var array<string, array<int, array{0: int, 1: int}>>
+     */
+    private array $singleDateRanges = [];
+
+    /**
      * The path, size and modification time the single log index was built from.
      */
     private ?string $singleIndexSignature = null;
+
+    /**
+     * Whether the full single log index has been built for the current signature.
+     */
+    private bool $singleIndexComplete = false;
 
     /* -----------------------------------------------------------------
      |  Constructor
@@ -266,8 +278,14 @@ class Filesystem implements FilesystemContract
      */
     public function read($date)
     {
-        if ( ! $this->hasDailyLog((string) $date) && isset($this->singleIndex()[$date])) {
-            return $this->readSingleLog((string) $date);
+        $date = (string) $date;
+
+        if ( ! $this->hasDailyLog($date)) {
+            $ranges = $this->singleRanges($date);
+
+            if ( ! empty($ranges)) {
+                return $this->readSingleLog($ranges);
+            }
         }
 
         try {
@@ -320,6 +338,39 @@ class Filesystem implements FilesystemContract
     public function path($date)
     {
         return $this->getLogPath($date);
+    }
+
+    /**
+     * Get the path of the log file for the date, including single log dates.
+     *
+     * @param  string  $date
+     *
+     * @return string|null
+     */
+    public function findLogPath($date): ?string
+    {
+        $date = (string) $date;
+
+        if ($this->hasDailyLog($date)) {
+            $path = realpath($this->dailyLogPath($date));
+
+            return $path === false ? null : $path;
+        }
+
+        return empty($this->singleRanges($date)) ? null : $this->singleLogPath();
+    }
+
+    /**
+     * Check whether a filename matches the log pattern.
+     *
+     * @param  string  $filename
+     * @param  string  $pattern
+     *
+     * @return bool
+     */
+    public static function matchesLogPattern(string $filename, string $pattern): bool
+    {
+        return fnmatch($pattern, $filename);
     }
 
     /* -----------------------------------------------------------------
@@ -390,7 +441,13 @@ class Filesystem implements FilesystemContract
 
         $path = $this->storagePath.DIRECTORY_SEPARATOR.$this->singleFilename;
 
-        return is_file($path) ? realpath($path) : null;
+        if ( ! is_file($path)) {
+            return null;
+        }
+
+        $realPath = realpath($path);
+
+        return $realPath === false ? null : $realPath;
     }
 
     /**
@@ -408,26 +465,79 @@ class Filesystem implements FilesystemContract
             return [];
         }
 
-        clearstatcache(true, $path);
+        $this->syncSingleIndex($path);
 
-        $signature = $path.'|'.filesize($path).'|'.filemtime($path);
-
-        if ($signature !== $this->singleIndexSignature) {
-            $this->singleIndex          = $this->buildSingleIndex($path);
-            $this->singleIndexSignature = $signature;
+        if ( ! $this->singleIndexComplete) {
+            $this->singleIndex         = $this->buildSingleIndex($path);
+            $this->singleIndexComplete = true;
         }
 
         return $this->singleIndex;
     }
 
     /**
+     * Get the byte ranges of a date from the single log file, indexing only that date on demand.
+     *
+     * @return array<int, array{0: int, 1: int}>
+     *
+     * @throws \Arcanedev\LogViewer\Exceptions\FilesystemException
+     */
+    private function singleRanges(string $date): array
+    {
+        if ( ! $this->isFileNameSegment($date) || ! preg_match('/^'.LogParser::REGEX_DATE_PATTERN.'$/', $date)) {
+            return [];
+        }
+
+        $path = $this->singleLogPath();
+
+        if ($path === null) {
+            return [];
+        }
+
+        $this->syncSingleIndex($path);
+
+        if ($this->singleIndexComplete) {
+            return $this->singleIndex[$date] ?? [];
+        }
+
+        if ( ! array_key_exists($date, $this->singleDateRanges)) {
+            $index = $this->buildSingleIndex($path, $date);
+            $this->singleDateRanges[$date] = $index[$date] ?? [];
+        }
+
+        return $this->singleDateRanges[$date];
+    }
+
+    /**
+     * Reset the single log caches when the file path, size or modification time changes.
+     */
+    private function syncSingleIndex(string $path): void
+    {
+        clearstatcache(true, $path);
+
+        $signature = $path.'|'.filesize($path).'|'.filemtime($path);
+
+        if ($signature === $this->singleIndexSignature) {
+            return;
+        }
+
+        $this->singleIndex          = [];
+        $this->singleDateRanges     = [];
+        $this->singleIndexComplete  = false;
+        $this->singleIndexSignature = $signature;
+    }
+
+    /**
      * Index the single log file by day in one streamed pass; text before the first entry is ignored.
+     *
+     * @param  string       $path
+     * @param  string|null  $onlyDate
      *
      * @return array<string, array<int, array{0: int, 1: int}>>
      *
      * @throws \Arcanedev\LogViewer\Exceptions\FilesystemException
      */
-    private function buildSingleIndex(string $path): array
+    private function buildSingleIndex(string $path, ?string $onlyDate = null): array
     {
         $pattern = '/^\[('.LogParser::REGEX_DATE_PATTERN.') '.LogParser::REGEX_TIME_PATTERN.'\]/';
         $index   = [];
@@ -445,7 +555,7 @@ class Filesystem implements FilesystemContract
                     $date = $matches[1];
                 }
 
-                if ($date !== null && $length > 0) {
+                if ($date !== null && $length > 0 && ($onlyDate === null || $date === $onlyDate)) {
                     $lastRange = isset($index[$date]) ? array_key_last($index[$date]) : null;
 
                     if ($lastRange !== null && $index[$date][$lastRange][1] === $offset) {
@@ -469,15 +579,16 @@ class Filesystem implements FilesystemContract
     /**
      * Read the entries of a date from the single log file.
      *
+     * @param  array<int, array{0: int, 1: int}>  $ranges
+     *
      * @throws \Arcanedev\LogViewer\Exceptions\FilesystemException
      */
-    private function readSingleLog(string $date): string
+    private function readSingleLog(array $ranges): string
     {
         $path    = $this->singleLogPath();
-        $ranges  = $this->singleIndex()[$date] ?? null;
         $content = '';
 
-        if ($path === null || $ranges === null) {
+        if ($path === null) {
             throw FilesystemException::invalidPath($this->storagePath.DIRECTORY_SEPARATOR.$this->singleFilename);
         }
 

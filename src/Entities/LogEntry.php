@@ -7,6 +7,7 @@ namespace Arcanedev\LogViewer\Entities;
 use Arcanedev\LogViewer\Helpers\LogParser;
 use Carbon\Carbon;
 use Illuminate\Contracts\Support\{Arrayable, Jsonable};
+use InvalidArgumentException;
 use JsonSerializable;
 
 /**
@@ -132,6 +133,10 @@ class LogEntry implements Arrayable, Jsonable, JsonSerializable
      */
     private function setDatetime($datetime)
     {
+        if ( ! LogParser::isValidDatetime((string) $datetime)) {
+            throw new InvalidArgumentException("Invalid log datetime [{$datetime}].");
+        }
+
         $this->datetime = Carbon::createFromFormat('Y-m-d H:i:s', $datetime);
 
         return $this;
@@ -194,7 +199,7 @@ class LogEntry implements Arrayable, Jsonable, JsonSerializable
     /**
      * Get the entry context as json pretty print.
      */
-    public function context(int $options = JSON_PRETTY_PRINT): string
+    public function context(int $options = JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE): string
     {
         $json = json_encode($this->context, $options | JSON_INVALID_UTF8_SUBSTITUTE);
 
@@ -306,19 +311,81 @@ class LogEntry implements Arrayable, Jsonable, JsonSerializable
             $header = substr($header, strlen($out[0]));
         }
 
-        // EXTRACT CONTEXT (Regex from https://stackoverflow.com/a/21995025)
-        preg_match_all('/{(?:[^{}]|(?R))*}/x', $header, $out);
-        if (isset($out[0][0]) && ! is_null($context = json_decode($out[0][0], true))) {
-            $position = strpos($header, $out[0][0]);
+        // EXTRACT CONTEXT
+        $extracted = $this->extractContext($header);
 
-            if ($position !== false) {
-                $header = substr_replace($header, '', $position, strlen($out[0][0]));
-            }
-
-            $this->setContext($context);
+        if ($extracted !== null) {
+            $header = substr_replace($header, '', $extracted['position'], strlen($extracted['json']));
+            $this->setContext($extracted['context']);
         }
 
         return $header;
+    }
+
+    /**
+     * Extract the first valid JSON object from the header, respecting strings and escapes.
+     *
+     * @param  string  $header
+     *
+     * @return array{json: string, context: array, position: int}|null
+     */
+    private function extractContext(string $header): ?array
+    {
+        $length = strlen($header);
+        $offset = 0;
+
+        while (($start = strpos($header, '{', $offset)) !== false) {
+            $depth    = 0;
+            $inString = false;
+            $escaped  = false;
+
+            for ($i = $start; $i < $length; $i++) {
+                $char = $header[$i];
+
+                if ($inString) {
+                    if ($escaped) {
+                        $escaped = false;
+                    }
+                    elseif ($char === '\\') {
+                        $escaped = true;
+                    }
+                    elseif ($char === '"') {
+                        $inString = false;
+                    }
+
+                    continue;
+                }
+
+                if ($char === '"') {
+                    $inString = true;
+                }
+                elseif ($char === '{') {
+                    $depth++;
+                }
+                elseif ($char === '}') {
+                    $depth--;
+
+                    if ($depth === 0) {
+                        $json    = substr($header, $start, $i - $start + 1);
+                        $context = json_decode($json, true);
+
+                        if (is_array($context)) {
+                            return [
+                                'json'     => $json,
+                                'context'  => $context,
+                                'position' => $start,
+                            ];
+                        }
+
+                        break;
+                    }
+                }
+            }
+
+            $offset = $start + 1;
+        }
+
+        return null;
     }
 
     /**

@@ -166,6 +166,40 @@ class RoutesTest extends TestCase
     }
 
     #[Test]
+    public function it_can_search_accented_context_text(): void
+    {
+        $directory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'log-viewer-search-'.bin2hex(random_bytes(8));
+
+        $this->app['files']->makeDirectory($directory);
+        file_put_contents(
+            $directory.DIRECTORY_SEPARATOR.'laravel-2015-01-01.log',
+            "[2015-01-01 10:00:00] local.ERROR: New user {\"name\":\"niño\",\"note\":\"cierre } y \\\"comilla\\\"\"}\n"
+        );
+        $this->app['config']->set('log-viewer.storage-path', $directory);
+
+        try {
+            $response = $this->get(route('log-viewer::logs.search', ['2015-01-01', 'all']).'?'.http_build_query([
+                'query' => 'niño',
+            ]));
+
+            $response->assertSuccessful();
+            $response->assertSee('New user');
+
+            /** @var  \Illuminate\View\View  $view */
+            $view = $response->getOriginalContent();
+
+            /** @var  \Illuminate\Pagination\LengthAwarePaginator  $entries */
+            $entries = $view->getData()['entries'];
+
+            static::assertSame(1, $entries->total());
+            static::assertSame('New user', $entries->items()[0]->header);
+        }
+        finally {
+            $this->app['files']->deleteDirectory($directory);
+        }
+    }
+
+    #[Test]
     public function it_must_redirect_if_search_query_is_not_available(): void
     {
         $date  = '2015-01-01';

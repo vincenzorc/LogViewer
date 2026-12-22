@@ -198,12 +198,13 @@ class Factory implements FactoryContract
      */
     public function log($date)
     {
-        $dates = $this->filesystem->dates(true);
-        if (!isset($dates[$date])) {
+        $path = $this->resolveLogPath($date);
+
+        if ($path === null) {
             throw new LogNotFoundException("Log not found in this date [$date]");
         }
 
-        return new Log($date, $dates[$date], $this->filesystem->read($date));
+        return new Log($date, $path, $this->filesystem->read($date));
     }
 
     /**
@@ -322,5 +323,19 @@ class Factory implements FactoryContract
     public function isEmpty()
     {
         return $this->logs()->isEmpty();
+    }
+
+    /**
+     * Resolve the log file path for a single date without indexing every single log day.
+     */
+    private function resolveLogPath($date): ?string
+    {
+        if ($this->filesystem instanceof Filesystem) {
+            return $this->filesystem->findLogPath($date);
+        }
+
+        $dates = $this->filesystem->dates(true);
+
+        return $dates[$date] ?? null;
     }
 }

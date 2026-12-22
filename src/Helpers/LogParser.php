@@ -48,24 +48,35 @@ class LogParser
      */
     public static function parse($raw)
     {
-        static::$parsed          = [];
-        list($headings, $data) = static::parseRawData($raw);
+        static::$parsed = [];
+        $entries        = static::parseRawData($raw);
 
-        // @codeCoverageIgnoreStart
-        if ( ! is_array($headings)) {
-            return static::$parsed;
-        }
-        // @codeCoverageIgnoreEnd
-
-        foreach ($headings as $heading) {
-            for ($i = 0, $j = count($heading); $i < $j; $i++) {
-                static::populateEntries($heading, $data, $i);
-            }
+        foreach ($entries as $entry) {
+            static::populateEntries($entry['header'], $entry['stack']);
         };
 
-        unset($headings, $data);
+        unset($entries);
 
         return array_reverse(static::$parsed);
+    }
+
+    /**
+     * Check whether a log datetime is a valid calendar date and time.
+     *
+     * @param  string  $datetime
+     *
+     * @return bool
+     */
+    public static function isValidDatetime(string $datetime): bool
+    {
+        if ( ! preg_match('/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/', $datetime, $matches)) {
+            return false;
+        }
+
+        return checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1])
+            && (int) $matches[4] < 24
+            && (int) $matches[5] < 60
+            && (int) $matches[6] < 60;
     }
 
     /* -----------------------------------------------------------------
@@ -92,28 +103,51 @@ class LogParser
      *
      * @return array
      */
-    private static function parseRawData($raw)
+    private static function parseRawData($raw): array
     {
-        $pattern = '/^\['.self::REGEX_DATETIME_PATTERN.'\].*/m';
-        preg_match_all($pattern, $raw, $headings);
-        $data    = preg_split($pattern, $raw);
+        $pattern = '/^\[('.self::REGEX_DATETIME_PATTERN.')\].*/m';
 
-        // The first split part is the text before the first entry, which has no matching heading.
-        array_shift($data);
+        preg_match_all($pattern, $raw, $matches, PREG_OFFSET_CAPTURE);
 
-        return [$headings, $data];
+        $positions = [];
+
+        foreach ($matches[0] ?? [] as $index => [$heading, $offset]) {
+            if ( ! self::isValidDatetime($matches[1][$index][0])) {
+                continue;
+            }
+
+            $positions[] = [
+                'header' => $heading,
+                'start'  => $offset + strlen($heading),
+                'offset' => $offset,
+            ];
+        }
+
+        $entries = [];
+        $count   = count($positions);
+
+        for ($i = 0; $i < $count; $i++) {
+            $start = $positions[$i]['start'];
+            $end   = $i + 1 < $count ? $positions[$i + 1]['offset'] : strlen($raw);
+
+            $entries[] = [
+                'header' => $positions[$i]['header'],
+                'stack'  => substr($raw, $start, $end - $start),
+            ];
+        }
+
+        return $entries;
     }
 
     /**
      * Populate entries.
      *
-     * @param  array  $heading
-     * @param  array  $data
-     * @param  int    $key
+     * @param  string  $heading
+     * @param  string  $stack
      */
-    private static function populateEntries($heading, $data, $key)
+    private static function populateEntries($heading, $stack)
     {
-        $level = static::extractLevel($heading[$key]);
+        $level = static::extractLevel($heading);
 
         if ($level === null) {
             return;
@@ -121,8 +155,8 @@ class LogParser
 
         static::$parsed[] = [
             'level'  => $level,
-            'header' => $heading[$key],
-            'stack'  => $data[$key] ?? null,
+            'header' => $heading,
+            'stack'  => $stack,
         ];
     }
 

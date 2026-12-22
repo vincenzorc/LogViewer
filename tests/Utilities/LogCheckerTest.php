@@ -161,6 +161,59 @@ class LogCheckerTest extends TestCase
     }
 
     #[Test]
+    public function it_uses_the_configured_single_log_filename_even_when_single_logs_are_disabled(): void
+    {
+        $this->app['config']->set('logging.default', 'daily');
+        $this->app['config']->set('log-viewer.single.enabled', false);
+        $this->app['config']->set('log-viewer.single.filename', 'application.log');
+
+        $filesystem = $this->makeTemporaryLogDirectory("[2015-01-01 10:00:00] testing.INFO: ok.\n");
+        file_put_contents($this->temporaryDirectory.DIRECTORY_SEPARATOR.'application.log', "[2015-01-02 10:00:00] testing.INFO: ok.\n");
+        file_put_contents($this->temporaryDirectory.DIRECTORY_SEPARATOR.'laravel.log', "[2015-01-03 10:00:00] testing.INFO: ok.\n");
+
+        $checker = new LogChecker($this->app['config'], $filesystem);
+        $messages = $checker->messages();
+
+        static::assertStringContainsString('You have a single log file', $messages['files']['application.log']);
+        static::assertStringContainsString('has an invalid date', $messages['files']['laravel.log']);
+        static::assertFalse($checker->passes());
+    }
+
+    #[Test]
+    public function it_accepts_a_custom_single_log_filename_when_single_logs_are_enabled(): void
+    {
+        $this->app['config']->set('logging.default', 'daily');
+        $this->app['config']->set('log-viewer.single.enabled', true);
+        $this->app['config']->set('log-viewer.single.filename', 'application.log');
+
+        $filesystem = $this->makeTemporaryLogDirectory("[2015-01-01 10:00:00] testing.INFO: ok.\n");
+        file_put_contents($this->temporaryDirectory.DIRECTORY_SEPARATOR.'application.log', "[2015-01-02 10:00:00] testing.INFO: ok.\n");
+
+        $checker = new LogChecker($this->app['config'], $filesystem);
+
+        static::assertTrue($checker->passes());
+        static::assertArrayNotHasKey('application.log', $checker->messages()['files']);
+    }
+
+    #[Test]
+    public function it_rejects_log_filenames_that_only_contain_the_pattern(): void
+    {
+        $this->app['config']->set('logging.default', 'daily');
+        $this->app['config']->set('log-viewer.single.enabled', false);
+
+        $filesystem = $this->makeTemporaryLogDirectory("[2015-01-01 10:00:00] testing.INFO: ok.\n");
+        file_put_contents($this->temporaryDirectory.DIRECTORY_SEPARATOR.'prefix-laravel-2015-01-02.log', "[2015-01-02 10:00:00] testing.INFO: ok.\n");
+        file_put_contents($this->temporaryDirectory.DIRECTORY_SEPARATOR.'laravel-2015-01-02.log.old.log', "[2015-01-02 10:00:00] testing.INFO: ok.\n");
+
+        $checker = new LogChecker($this->app['config'], $filesystem);
+        $messages = $checker->messages();
+
+        static::assertStringContainsString('has an invalid date', $messages['files']['prefix-laravel-2015-01-02.log']);
+        static::assertStringContainsString('has an invalid date', $messages['files']['laravel-2015-01-02.log.old.log']);
+        static::assertFalse($checker->passes());
+    }
+
+    #[Test]
     public function it_fails_when_the_handler_is_not_supported_even_with_valid_log_files(): void
     {
         $filesystem = $this->makeTemporaryLogDirectory("[2015-01-01 10:00:00] testing.INFO: ok.\n");

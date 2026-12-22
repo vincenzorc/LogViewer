@@ -29,12 +29,14 @@ class LogEntryCollection extends LazyCollection
      */
     public static function load($raw)
     {
-        return new static(function () use ($raw) {
-            foreach (LogParser::parse($raw) as $entry) {
-                list($level, $header, $stack) = array_values($entry);
+        $entries = null;
 
-                yield new LogEntry($level, $header, $stack);
+        return new static(function () use ($raw, &$entries) {
+            if ($entries === null) {
+                $entries = static::parseEntries($raw);
             }
+
+            yield from $entries;
         });
     }
 
@@ -116,6 +118,22 @@ class LogEntryCollection extends LazyCollection
      |  Other Methods
      | -----------------------------------------------------------------
      */
+
+    /**
+     * Parse raw log entries.
+     *
+     * @param  string  $raw
+     *
+     * @return array<int, \Arcanedev\LogViewer\Entities\LogEntry>
+     */
+    protected static function parseEntries($raw): array
+    {
+        return array_map(function (array $entry): LogEntry {
+            list($level, $header, $stack) = array_values($entry);
+
+            return new LogEntry($level, $header, $stack);
+        }, LogParser::parse($raw));
+    }
 
     /**
      * Init stats counters.

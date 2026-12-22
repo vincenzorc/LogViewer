@@ -165,6 +165,17 @@ class FilesystemTest extends TestCase
     }
 
     #[Test]
+    public function it_matches_log_filenames_against_the_pattern(): void
+    {
+        $pattern = $this->filesystem->getPattern();
+
+        static::assertTrue(Filesystem::matchesLogPattern('laravel-2015-01-01.log', $pattern));
+        static::assertFalse(Filesystem::matchesLogPattern('prefix-laravel-2015-01-01.log', $pattern));
+        static::assertFalse(Filesystem::matchesLogPattern('laravel-2015-01-01.log.old.log', $pattern));
+        static::assertFalse(Filesystem::matchesLogPattern('laravel-2015-01-01xlog', $pattern));
+    }
+
+    #[Test]
     public function it_can_get_dates_from_log_files(): void
     {
         static::assertDates(

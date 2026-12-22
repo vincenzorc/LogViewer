@@ -65,10 +65,13 @@ class CheckCommand extends Command
     public function handle(): int
     {
         $this->displayLogViewer();
-        $this->displayRequirements();
-        $this->displayMessages();
 
-        return static::SUCCESS;
+        $checker = $this->getChecker();
+
+        $this->displayRequirements($checker);
+        $this->displayMessages($checker);
+
+        return $checker->passes() ? static::SUCCESS : static::FAILURE;
     }
 
     /* -----------------------------------------------------------------
@@ -79,9 +82,9 @@ class CheckCommand extends Command
     /**
      * Display LogViewer requirements.
      */
-    private function displayRequirements()
+    private function displayRequirements(LogCheckerContract $checker)
     {
-        $requirements = $this->getChecker()->requirements();
+        $requirements = $checker->requirements();
 
         $this->frame('Application requirements');
 
@@ -95,9 +98,9 @@ class CheckCommand extends Command
     /**
      * Display LogViewer messages.
      */
-    private function displayMessages()
+    private function displayMessages(LogCheckerContract $checker)
     {
-        $messages = $this->getChecker()->messages();
+        $messages = $checker->messages();
 
         $rows = [];
         foreach ($messages['files'] as $file => $message) {
